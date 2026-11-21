@@ -1,6 +1,6 @@
 <footer class="site-footer">
-  <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="Smaznov. — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
-    <span class="site-brand__name">Smaznov.</span>
+  <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="{{ copy.ui.brandName }} — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
+    <span class="site-brand__name">{{ copy.ui.brandName }}</span>
   </a>
   {% include "navigation.njk" %}
 </footer>
