@@ -137,7 +137,15 @@ function updatePersistentElements() {
 const swup = new Swup({
     containers: ['#page-intro', '#main-content'],
     animationSelector: false,
-    plugins: [new SwupA11yPlugin(), new SwupHeadPlugin()],
+    plugins: [
+        new SwupA11yPlugin({
+            announcements: {
+                '*': { visit: 'Navigated to: {title}', url: 'New page at {url}' },
+                ru: { visit: 'Открыта страница: {title}', url: 'Новая страница: {url}' },
+            },
+        }),
+        new SwupHeadPlugin(),
+    ],
 });
 
 document.addEventListener('click', (event) => {

@@ -1,12 +1,15 @@
 ---
 layout: layout.njk
-title: Résumé
 pageKey: resume
-description: Product and interface design experience of Smaznov.
-permalink: /resume/index.html
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 ---
+{% set copy = translations[locale.lang] %}
 <div class="resume">
-  {% for job in resume %}
+  {% for job in copy.resume %}
     <article class="resume__job" aria-labelledby="job-{{ loop.index }}">
       <span class="resume__logo resume__logo--{{ job.logo }}" style="aspect-ratio: {{ job.logoWidth }} / {{ job.logoHeight }}">
         {{ job.logo | inlineLogo("resume") | safe }}

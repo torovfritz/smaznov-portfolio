@@ -1,6 +1,6 @@
 # Smaznov portfolio
 
-Портфолио по Figma: четыре статические страницы, общий шаблон, навигация и адаптивные стили. Eleventy и Nunjucks собирают сайт; браузерный JavaScript управляет переходами между страницами, загрузкой изображений и кнопкой возврата наверх.
+Портфолио по Figma с четырьмя страницами на английском и русском. Eleventy и Nunjucks собирают обе версии из общих шаблонов. Браузерный JavaScript управляет переходами между страницами, загрузкой изображений и кнопкой возврата наверх.
 
 ## Запуск
 
@@ -17,17 +17,19 @@ npm run dev
 npm run build
 ```
 
-Сборка создаёт `_site/`: `index.html`, `cases/index.html`, `resume/index.html`, `education/index.html` и общие ресурсы. Папка генерируется автоматически: не редактируйте её вручную. Для просмотра нужен HTTP-сервер, поскольку ссылки начинаются от корня сайта.
+Сборка создаёт восемь HTML-страниц в `_site/` и общие ресурсы. Английская версия доступна по адресам `/`, `/cases/`, `/resume/` и `/education/`, русская — по тем же путям с префиксом `/ru/`. Ссылки внутри каждой версии сохраняют язык. Для просмотра нужен HTTP-сервер, поскольку ссылки начинаются от корня сайта.
 
 ## Структура
 
 ```text
 src/
   _data/
-    navigation.json
-    cases.json
-    resume.json
-    education.json
+    locales.json
+    routes.json
+    site.json
+    translations/
+      en/
+      ru/
   _includes/
     layout.njk
     navigation.njk
@@ -44,7 +46,7 @@ src/
       site.js
       scroll-menu.js
     fonts/
-      dm-sans-variable.ttf
+      onest-variable.ttf
       OFL.txt
     images/
       portrait.png
@@ -62,14 +64,13 @@ package-lock.json
 
 | Изменение | Файл |
 | --- | --- |
-| Тексты кейсов | `src/_data/cases.json` |
-| Опыт и списки обязанностей | `src/_data/resume.json` |
-| Образование | `src/_data/education.json` |
-| Пункты меню | `src/_data/navigation.json` |
-| Общий каркас, бренд, заголовок и слоган Main | `src/_includes/layout.njk` |
+| Тексты кейсов, резюме, образования и галереи | `src/_data/translations/<язык>/{cases,resume,education,gallery}.json` |
+| Заголовки, описания страниц и подписи интерфейса | `src/_data/translations/<язык>/ui.json` |
+| Адреса страниц и языковые префиксы | `src/_data/routes.json` и `src/_data/locales.json` |
+| Общий каркас, бренд и заголовок страницы | `src/_includes/layout.njk` |
 | Разметка навигации и текущий пункт | `src/_includes/navigation.njk` |
 | Разметка футера для экранов до 1080 px | `src/_includes/footer.njk` |
-| Разметка содержимого страницы, title и description | `src/*.njk` |
+| Разметка содержимого страниц | `src/*.njk` |
 | Цвета, типографика, повторяющиеся размеры | `src/assets/css/tokens.css` |
 | BEM-классы, сетка, состояния, адаптивность | `src/assets/css/styles.css` |
 | Появление меню при прокрутке и возврат наверх | `src/assets/js/scroll-menu.js` |
@@ -80,7 +81,7 @@ Nunjucks перебирает записи JSON через `{% for %}`. `pageKey
 
 На ширинах до 1080 px после ухода заголовка за верх экрана появляется кнопка с фото и названием раздела. Она возвращает к началу страницы. Анимация отключается при системной настройке уменьшения движения.
 
-Шрифт DM Sans хранится локально, лицензия — `src/assets/fonts/OFL.txt`. Для работы сайта не нужны внешние запросы к шрифтовому сервису.
+Обе версии используют один локальный шрифт Onest. Лицензия хранится в `src/assets/fonts/OFL.txt`.
 
 ## Публикация
 

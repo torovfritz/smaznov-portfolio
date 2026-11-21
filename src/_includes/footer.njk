@@ -1,5 +1,5 @@
 <footer class="site-footer">
-  <a class="site-brand" href="/" aria-label="Smaznov. — Main"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
+  <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="Smaznov. — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
     <span class="site-brand__name">Smaznov.</span>
   </a>
   {% include "navigation.njk" %}

@@ -1,0 +1,12 @@
+[
+  { "type": "case", "title": "Atlas Workspace", "description": "Роль: продуктовая стратегия, UX и UI платформы для командного планирования.", "caseId": "case-1" },
+  { "type": "project", "title": "Morrow Finance", "description": "Роль: UX и UI приложения для управления личными финансами." },
+  { "type": "project", "title": "Mira Health", "description": "Роль: исследования и продуктовый дизайн приложения о здоровье." },
+  { "type": "project", "title": "Tempo Music", "description": "Роль: визуальный дизайн и дизайн взаимодействия для музыкальной платформы." },
+  { "type": "project", "title": "Wayfinder", "description": "Роль: продуктовый дизайн сервиса городской мобильности." },
+  { "type": "project", "title": "Signal Analytics", "description": "Роль: UX и дизайн дашбордов для бизнес-аналитики." },
+  { "type": "project", "title": "Lumen Learning", "description": "Роль: визуальный дизайн платформы онлайн-обучения." },
+  { "type": "project", "title": "Elsewhere", "description": "Роль: дизайн взаимодействия для приложения по планированию путешествий." },
+  { "type": "project", "title": "Kindred Market", "description": "Роль: UX и UI маркетплейса экологичных товаров." },
+  { "type": "project", "title": "Folio Studio", "description": "Роль: продуктовый дизайн сервиса для создания портфолио." }
+]

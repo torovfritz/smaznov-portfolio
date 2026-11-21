@@ -1,0 +1,34 @@
+{
+  "pages": {
+    "main": {
+      "title": "Главная",
+      "description": "Превращаю идеи в продуманные цифровые продукты.",
+      "headingLines": ["Дизайнер", "цифровых продуктов"],
+      "tagline": "Превращаю идеи в продуманные цифровые продукты."
+    },
+    "cases": {
+      "title": "Кейсы",
+      "description": "Кейсы по продуктовому дизайну Smaznov."
+    },
+    "resume": {
+      "title": "Резюме",
+      "description": "Опыт Smaznov в продуктовом дизайне и дизайне интерфейсов."
+    },
+    "education": {
+      "title": "Образование",
+      "heading": "Образо\u00adвание",
+      "description": "Образование и профессиональное обучение Smaznov."
+    }
+  },
+  "navigationLabel": "Портфолио",
+  "skipToContent": "К содержанию",
+  "scrollToTop": "Наверх",
+  "galleryLabel": "Избранные работы",
+  "caseStudy": "Смотреть кейс",
+  "casePlaceholder": "Заглушка изображения кейса",
+  "certificateCollage": "Сертификаты и эмблема университета",
+  "practicumCover": "Обложка курса Яндекс Практикума",
+  "practicumCertificate": "Сертификат Яндекс Практикума",
+  "bureauCertificate": "Сертификат Бюро Горбунова по типографике",
+  "universitySeal": "Эмблема университета"
+}

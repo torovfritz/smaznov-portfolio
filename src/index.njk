@@ -1,11 +1,15 @@
 ---
 layout: layout.njk
-title: Main
 pageKey: main
-description: I turn ideas into thoughtful digital experiences.
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 ---
-<section class="home-gallery" aria-label="Selected work" data-gallery>
-  {% for item in gallery %}
+{% set copy = translations[locale.lang] %}
+<section class="home-gallery" aria-label="{{ copy.ui.galleryLabel }}" data-gallery>
+  {% for item in copy.gallery %}
     <article class="home-gallery__item" data-gallery-item>
       <div class="home-gallery__media image-placeholder">
         <img class="home-gallery__image" src="/assets/images/case-placeholder.png" width="1320" height="844" alt=""{% if not loop.first %} loading="lazy"{% endif %}>
@@ -16,7 +20,7 @@ description: I turn ideas into thoughtful digital experiences.
             <h2 class="home-gallery__title">{{ item.title }}</h2>
             {% if item.description %}<p class="home-gallery__description">{{ item.description }}</p>{% endif %}
           </div>
-          {% if item.type == 'case' %}<a class="home-gallery__link" href="{{ item.url }}">Case Study</a>{% endif %}
+          {% if item.type == 'case' %}<a class="home-gallery__link" href="{{ locale.prefix }}{{ routes.cases }}#{{ item.caseId }}">{{ copy.ui.caseStudy }}</a>{% endif %}
         </div>
       </div>
     </article>

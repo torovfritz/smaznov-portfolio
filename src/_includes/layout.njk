@@ -1,10 +1,16 @@
+{% set copy = translations[locale.lang] %}
+{% set pageText = copy.ui.pages[pageKey] %}
 <!doctype html>
-<html lang="en">
+<html lang="{{ locale.lang }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ description }}">
-    <title>{{ title }} — Smaznov.</title>
+    <meta name="description" content="{{ pageText.description }}">
+    <title>{{ pageText.title }} — Smaznov.</title>
+    <link rel="canonical" href="{{ site.url }}{{ locale.prefix }}{{ routes[pageKey] }}">
+    {% for alternate in locales %}
+      <link rel="alternate" hreflang="{{ alternate.lang }}" href="{{ site.url }}{{ alternate.prefix }}{{ routes[pageKey] }}">
+    {% endfor %}
     <script>
       document.documentElement.classList.add('has-js');
       document.addEventListener('load', (event) => {
@@ -23,27 +29,35 @@
         else reveal();
       }, true);
     </script>
-    <link rel="preload" href="/assets/fonts/dm-sans-variable.ttf" as="font" type="font/ttf" crossorigin>
+    <link rel="preload" href="/assets/fonts/onest-variable.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="/assets/css/styles.css">
   </head>
   <body>
-    <a class="skip-link" href="#main-content">Skip to content</a>
+    <a class="skip-link" href="#main-content">{{ copy.ui.skipToContent }}</a>
     <div class="site-layout">
       <header class="site-layout__sidebar site-header">
-        <a class="site-brand" href="/" aria-label="Smaznov. — Main"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
+        <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="Smaznov. — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
           <span class="site-brand__portrait portrait">
             <img class="portrait__image" src="/assets/images/portrait.png" width="70" height="70" alt="">
           </span>
           <span class="site-brand__name">Smaznov.</span>
         </a>
         <div class="site-header__intro" id="page-intro" data-page-transition>
-          <h1 class="site-header__title" id="page-title">{% if pageKey == 'main' %}Digital<br>Product Designer{% else %}{{ title }}{% endif %}</h1>
-          {% if pageKey == 'main' %}<p class="site-header__tagline">I turn ideas into&nbsp;thoughtful digital&nbsp;experiences.</p>{% endif %}
+          <h1 class="site-header__title" id="page-title">
+            {%- if pageText.headingLines -%}
+              {%- for line in pageText.headingLines -%}
+                {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
+              {%- endfor -%}
+            {%- else -%}
+              {{ pageText.heading or pageText.title }}
+            {%- endif -%}
+          </h1>
+          {% if pageText.tagline %}<p class="site-header__tagline">{{ pageText.tagline }}</p>{% endif %}
         </div>
         {% include "navigation.njk" %}
       </header>
-      <main class="site-layout__content" id="main-content" tabindex="-1" aria-labelledby="page-title" data-page-transition data-page-key="{{ pageKey }}" data-page-label="{% if pageKey == 'main' %}Smaznov.{% else %}{{ title }}{% endif %}">
+      <main class="site-layout__content" id="main-content" tabindex="-1" aria-labelledby="page-title" data-page-transition data-page-key="{{ pageKey }}" data-page-label="{% if pageKey == 'main' %}Smaznov.{% else %}{{ pageText.title }}{% endif %}">
         <div class="site-layout__content-inner">
           {{ content | safe }}
         </div>
@@ -51,11 +65,11 @@
       {% include "footer.njk" %}
     </div>
     <div class="scroll-menu" data-scroll-menu hidden>
-      <button class="scroll-menu__button" type="button" aria-label="Scroll to top" data-scroll-menu-button>
+      <button class="scroll-menu__button" type="button" aria-label="{{ copy.ui.scrollToTop }}" data-scroll-menu-button>
         <span class="scroll-menu__portrait portrait">
           <img class="portrait__image" src="/assets/images/portrait.png" alt="" width="28" height="28">
         </span>
-        <span class="scroll-menu__label" data-scroll-menu-label>{% if pageKey == 'main' %}Smaznov.{% else %}{{ title }}{% endif %}</span>
+        <span class="scroll-menu__label" data-scroll-menu-label>{% if pageKey == 'main' %}Smaznov.{% else %}{{ pageText.title }}{% endif %}</span>
       </button>
     </div>
     <script src="/assets/js/site.bundle.js" defer></script>

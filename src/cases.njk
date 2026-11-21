@@ -1,19 +1,22 @@
 ---
 layout: layout.njk
-title: Cases
 pageKey: cases
-description: Product design cases by Smaznov.
-permalink: /cases/index.html
+pagination:
+  data: locales
+  size: 1
+  alias: locale
+permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 ---
+{% set copy = translations[locale.lang] %}
 <div class="case-list">
-  {% for case in cases %}
+  {% for case in copy.cases %}
     <article class="case-card" aria-labelledby="case-{{ loop.index }}">
       <header class="entry-heading">
         <h2 class="entry-heading__title" id="case-{{ loop.index }}">{{ case.title }}</h2>
         <p class="entry-heading__date">{{ case.dates }}</p>
       </header>
       <div class="case-card__media image-placeholder">
-        <img class="case-card__image" src="/assets/images/{{ case.image }}" width="660" height="422" alt="{% if case.isPlaceholder %}Case preview placeholder{% endif %}"{% if not loop.first %} loading="lazy"{% endif %}>
+        <img class="case-card__image" src="/assets/images/{{ case.image }}" width="660" height="422" alt="{% if case.isPlaceholder %}{{ copy.ui.casePlaceholder }}{% endif %}"{% if not loop.first %} loading="lazy"{% endif %}>
       </div>
       <p class="case-card__description">{{ case.description }}</p>
     </article>

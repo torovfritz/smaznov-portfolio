@@ -1,0 +1,33 @@
+{
+  "pages": {
+    "main": {
+      "title": "Main",
+      "description": "I turn ideas into thoughtful digital experiences.",
+      "headingLines": ["Digital", "Product Designer"],
+      "tagline": "I turn ideas into thoughtful digital experiences."
+    },
+    "cases": {
+      "title": "Cases",
+      "description": "Product design cases by Smaznov."
+    },
+    "resume": {
+      "title": "Résumé",
+      "description": "Product and interface design experience of Smaznov."
+    },
+    "education": {
+      "title": "Education",
+      "description": "Education and professional training of Smaznov."
+    }
+  },
+  "navigationLabel": "Portfolio",
+  "skipToContent": "Skip to content",
+  "scrollToTop": "Scroll to top",
+  "galleryLabel": "Selected work",
+  "caseStudy": "Case Study",
+  "casePlaceholder": "Case preview placeholder",
+  "certificateCollage": "Certificates and university emblem",
+  "practicumCover": "Yandex Practicum course cover",
+  "practicumCertificate": "Yandex Practicum certificate",
+  "bureauCertificate": "Bureau Gorbunov typography certificate",
+  "universitySeal": "University emblem"
+}

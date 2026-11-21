@@ -1,5 +1,5 @@
 [
-  { "type": "case", "title": "Atlas Workspace", "description": "Role: product strategy, UX and UI for a team planning platform.", "url": "/cases/#case-1" },
+  { "type": "case", "title": "Atlas Workspace", "description": "Role: product strategy, UX and UI for a team planning platform.", "caseId": "case-1" },
   { "type": "project", "title": "Morrow Finance", "description": "Role: UX and UI design for a personal finance app." },
   { "type": "project", "title": "Mira Health", "description": "Role: research and product design for a health app." },
   { "type": "project", "title": "Tempo Music", "description": "Role: visual and interaction design for a music platform." },
