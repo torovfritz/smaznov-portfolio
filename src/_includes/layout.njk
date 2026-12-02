@@ -13,7 +13,7 @@
       <link rel="alternate" hreflang="{{ alternate.lang }}" href="{{ site.url }}{{ alternate.prefix }}{{ routes[pageKey] }}">
     {% endfor %}
     <script>
-      document.documentElement.classList.add('has-js');
+      document.documentElement.classList.add('has-js', 'heading-shuffle-pending');
       document.addEventListener('load', (event) => {
         const image = event.target;
         if (!(image instanceof HTMLImageElement)) return;
@@ -45,7 +45,7 @@
           <span class="site-brand__name">{{ copy.ui.brandName }}</span>
         </a>
         <div class="site-header__intro" id="page-intro" data-page-transition>
-          <h1 class="site-header__title" id="page-title">
+          <h1 class="site-header__title" id="page-title"{% if pageKey == 'main' %} data-heading-shuffle{% endif %}>
             {%- if pageText.headingLines -%}
               {%- for line in pageText.headingLines -%}
                 {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
