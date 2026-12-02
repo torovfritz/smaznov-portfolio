@@ -3,6 +3,8 @@ const settleStep = 9;
 const stepDuration = 80;
 const maxStartDelay = 2000;
 const scrambleSymbols = '☻✦✱✤✜';
+const staticHeadingQuery = '(prefers-reduced-motion: reduce), (forced-colors: active)';
+const pendingClass = 'heading-shuffle-pending';
 
 function measureCells(heading, overlay) {
     const bounds = heading.getBoundingClientRect();
@@ -40,7 +42,31 @@ function measureCells(heading, overlay) {
     return cells;
 }
 
-export function playHeadingShuffle(heading, staticHeading) {
+export function startInitialHeadingShuffle(heading) {
+    const root = document.documentElement;
+    const staticHeading = window.matchMedia(staticHeadingQuery);
+    let stop = () => root.classList.remove(pendingClass);
+
+    function reveal() {
+        if (heading?.isConnected && !staticHeading.matches && root.classList.contains(pendingClass)
+            && getComputedStyle(heading).opacity === '0') {
+            stop = playHeadingShuffle(heading, staticHeading);
+        }
+        root.classList.remove(pendingClass);
+    }
+
+    if (heading && !staticHeading.matches && document.fonts) {
+        const { fontSize, fontWeight, fontFamily } = getComputedStyle(heading);
+        document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, heading.textContent)
+            .then(reveal, reveal);
+    } else {
+        reveal();
+    }
+
+    return () => stop();
+}
+
+export function playHeadingShuffle(heading, staticHeading = window.matchMedia(staticHeadingQuery)) {
     if (!heading || staticHeading.matches || !Intl.Segmenter) return () => {};
 
     const overlay = document.createElement('span');

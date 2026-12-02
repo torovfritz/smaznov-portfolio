@@ -4,13 +4,10 @@ import SwupHeadPlugin from '@swup/head-plugin';
 import { animate } from 'motion/mini';
 import { createScrollMenu } from './scroll-menu.js';
 import { createGallery } from './gallery.js';
-import { playHeadingShuffle } from './heading-shuffle.js';
+import { playHeadingShuffle, startInitialHeadingShuffle } from './heading-shuffle.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const staticHeading = window.matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)');
 const headingSelector = '[data-heading-shuffle]';
-const headingPendingClass = 'heading-shuffle-pending';
-let stopHeadingShuffle = () => {};
 const scrollMenu = createScrollMenu();
 let destroyGallery = createGallery(document.querySelector('[data-gallery]'));
 const imageWaitLimit = 400;
@@ -167,23 +164,7 @@ document.addEventListener('click', (event) => {
 
 prepareImages();
 
-const initialHeading = document.querySelector(headingSelector);
-function revealInitialHeading() {
-    const root = document.documentElement;
-    if (initialHeading?.isConnected && root.classList.contains(headingPendingClass)
-        && getComputedStyle(initialHeading).opacity === '0') {
-        stopHeadingShuffle = playHeadingShuffle(initialHeading, staticHeading);
-    }
-    root.classList.remove(headingPendingClass);
-}
-
-if (initialHeading && !staticHeading.matches && document.fonts) {
-    const { fontSize, fontWeight, fontFamily } = getComputedStyle(initialHeading);
-    document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, initialHeading.textContent)
-        .then(revealInitialHeading, revealInitialHeading);
-} else {
-    revealInitialHeading();
-}
+let stopHeadingShuffle = startInitialHeadingShuffle(document.querySelector(headingSelector));
 
 swup.hooks.replace('animation:out:await', async (visit) => {
     if (!visit.animation.animate || reducedMotion.matches) return;
@@ -211,7 +192,7 @@ swup.hooks.replace('animation:in:await', async (visit) => {
         await waitForVisibleImages(pending);
 
         if (!visit.done) {
-            stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector), staticHeading);
+            stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector));
         }
         const animation = animate(
             '[data-page-transition]',
@@ -235,11 +216,10 @@ swup.hooks.on('page:view', (visit) => {
     updatePersistentElements();
 
     if (!visit.animation.animate) {
-        stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector), staticHeading);
+        stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector));
     }
 });
 swup.hooks.on('visit:start', () => {
-    document.documentElement.classList.remove(headingPendingClass);
     stopHeadingShuffle();
     stopHeadingShuffle = () => {};
     resetPortraitSequence();
