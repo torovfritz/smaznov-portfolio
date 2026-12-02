@@ -1,6 +1,5 @@
-// Timing follows Effect 3 from Codrops' Type Shuffle demo.
-const settleStep = 9;
-const stepDuration = 80;
+// Default timing follows Effect 3 from Codrops' Type Shuffle demo.
+const shuffleDuration = 720;
 const maxStartDelay = 2000;
 const scrambleSymbols = '☻✦✱✤✜';
 const staticHeadingQuery = '(prefers-reduced-motion: reduce), (forced-colors: active)';
@@ -70,6 +69,9 @@ export function playHeadingShuffle(heading, staticHeading = window.matchMedia(st
     if (!heading || staticHeading.matches || !Intl.Segmenter) return () => {};
 
     const symbols = heading.dataset.shuffleSymbols || scrambleSymbols;
+    const speed = Number(heading.dataset.shuffleSpeed) || 1;
+    const settleStep = Number(heading.dataset.shuffleSteps) || 9;
+    const stepDuration = shuffleDuration / settleStep;
     const overlay = document.createElement('span');
     overlay.className = 'heading-shuffle__overlay';
     overlay.setAttribute('aria-hidden', 'true');
@@ -92,9 +94,10 @@ export function playHeadingShuffle(heading, staticHeading = window.matchMedia(st
     }
 
     function tick(now) {
+        const elapsed = (now - start) * speed;
         let finished = true;
         for (const state of cells) {
-            const step = Math.min(settleStep, Math.floor((now - start - state.delay) / stepDuration));
+            const step = Math.min(settleStep, Math.floor((elapsed - state.delay) / stepDuration));
             if (step < settleStep) finished = false;
             if (step <= state.step) continue;
 
