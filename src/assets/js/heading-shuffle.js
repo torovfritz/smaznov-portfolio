@@ -2,7 +2,7 @@
 const settleStep = 9;
 const stepDuration = 80;
 const maxStartDelay = 2000;
-const scrambleSymbols = '░▒▓█';
+const scrambleSymbols = '☻✦✱✤✜';
 
 function measureCells(heading, overlay) {
     const bounds = heading.getBoundingClientRect();
