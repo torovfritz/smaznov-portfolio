@@ -99,9 +99,12 @@ export function playHeadingShuffle(heading, staticHeading = window.matchMedia(st
             if (step <= state.step) continue;
 
             state.step = step;
-            state.cell.dataset.glyph = step === settleStep
-                ? state.original
-                : symbols[Math.floor(Math.random() * symbols.length)];
+            if (step === settleStep) {
+                state.cell.dataset.glyph = state.original;
+                state.cell.classList.add('heading-shuffle__cell--settled');
+            } else {
+                state.cell.dataset.glyph = symbols[Math.floor(Math.random() * symbols.length)];
+            }
         }
 
         if (finished) stop();

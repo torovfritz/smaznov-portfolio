@@ -184,6 +184,10 @@ a:focus-visible,
   text-align: center;
 }
 
+.statement__title .heading-shuffle__cell:not(.heading-shuffle__cell--settled) {
+  color: var(--color-grey);
+}
+
 .site-nav { grid-area: nav; align-self: end; padding-left: 0.375rem; }
 .site-nav__list { display: flex; flex-direction: column; gap: 0.375rem; list-style: none; }
 .site-nav__link {
