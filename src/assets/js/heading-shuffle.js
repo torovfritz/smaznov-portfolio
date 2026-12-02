@@ -1,16 +1,15 @@
-// Based on the left-to-right character trail in Codrops' Type Shuffle Effect 1.
-const shuffleSteps = 44;
-const stepDuration = 15;
-const lineDelay = 200;
-const startingSymbols = '*-\'"';
+// Timing follows Effect 3 from Codrops' Type Shuffle demo.
+const settleStep = 9;
+const stepDuration = 80;
+const maxStartDelay = 2000;
 const scrambleSymbols = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$&*+-_/[]';
 
-function measureLines(heading, overlay) {
+function measureCells(heading, overlay) {
     const bounds = heading.getBoundingClientRect();
     const segmenter = new Intl.Segmenter(document.documentElement.lang, { granularity: 'grapheme' });
     const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
     const range = document.createRange();
-    const lines = [];
+    const cells = [];
 
     while (walker.nextNode()) {
         const node = walker.currentNode;
@@ -22,24 +21,23 @@ function measureLines(heading, overlay) {
             const rect = range.getBoundingClientRect();
             if (!rect.width || !rect.height) continue;
 
-            let line = lines.at(-1);
-            if (!line || Math.abs(rect.top - line.top) > 1) {
-                line = { top: rect.top, cells: [] };
-                lines.push(line);
-            }
-
             const cell = document.createElement('span');
             cell.className = 'heading-shuffle__cell';
             cell.style.left = `${rect.left - bounds.left}px`;
             cell.style.top = `${rect.top - bounds.top}px`;
             cell.style.width = `${rect.width}px`;
             cell.style.height = `${rect.height}px`;
-            line.cells.push({ cell, original: segment });
             overlay.append(cell);
+            cells.push({
+                cell,
+                original: segment,
+                delay: Math.random() * maxStartDelay,
+                step: -1,
+            });
         }
     }
 
-    return lines;
+    return cells;
 }
 
 export function playHeadingShuffle(heading, staticHeading) {
@@ -48,16 +46,12 @@ export function playHeadingShuffle(heading, staticHeading) {
     const overlay = document.createElement('span');
     overlay.className = 'heading-shuffle__overlay';
     overlay.setAttribute('aria-hidden', 'true');
-    const lines = measureLines(heading, overlay);
-    if (!lines.length) return () => {};
+    const cells = measureCells(heading, overlay);
+    if (!cells.length) return () => {};
 
     heading.append(overlay);
     heading.classList.add('heading-shuffle--active');
 
-    const streams = lines.map(() => Array.from({ length: shuffleSteps }, (_, step) => {
-        const symbols = step < 9 ? startingSymbols : scrambleSymbols;
-        return symbols[Math.floor(Math.random() * symbols.length)];
-    }));
     const start = performance.now();
     let frame;
 
@@ -72,15 +66,16 @@ export function playHeadingShuffle(heading, staticHeading) {
 
     function tick(now) {
         let finished = true;
-        lines.forEach(({ cells }, lineIndex) => {
-            const lineStep = Math.floor((now - start - lineIndex * lineDelay) / stepDuration);
-            cells.forEach(({ cell, original }, cellIndex) => {
-                const step = lineStep - cellIndex;
-                if (step < shuffleSteps) finished = false;
-                const glyph = step >= shuffleSteps ? original : (streams[lineIndex][step] ?? '');
-                if (cell.dataset.glyph !== glyph) cell.dataset.glyph = glyph;
-            });
-        });
+        for (const state of cells) {
+            const step = Math.min(settleStep, Math.floor((now - start - state.delay) / stepDuration));
+            if (step < settleStep) finished = false;
+            if (step <= state.step) continue;
+
+            state.step = step;
+            state.cell.dataset.glyph = step === settleStep
+                ? state.original
+                : scrambleSymbols[Math.floor(Math.random() * scrambleSymbols.length)];
+        }
 
         if (finished) stop();
         else frame = requestAnimationFrame(tick);
