@@ -190,11 +190,11 @@ a:focus-visible,
   color: var(--shuffle-glyph-color, var(--color-grey));
 }
 
-.statement__title [data-glyph="☻"] { --shuffle-glyph-color: #1c1058; }
+.statement__title [data-glyph="✚"] { --shuffle-glyph-color: #1c1058; }
 .statement__title [data-glyph="✦"] { --shuffle-glyph-color: #7ce8e3; }
-.statement__title [data-glyph="✱"] { --shuffle-glyph-color: #d429e3; }
+.statement__title :is([data-glyph="✱"], [data-glyph="●"]) { --shuffle-glyph-color: #d429e3; }
 .statement__title [data-glyph="✤"] { --shuffle-glyph-color: #f08a4e; }
-.statement__title [data-glyph="✜"] { --shuffle-glyph-color: #ffd900; }
+.statement__title :is([data-glyph="✜"], [data-glyph="✢"]) { --shuffle-glyph-color: #ffd900; }
 
 .statement__switcher:not([hidden]) {
   grid-row: 3;
