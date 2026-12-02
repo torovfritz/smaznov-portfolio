@@ -69,6 +69,7 @@ export function startInitialHeadingShuffle(heading) {
 export function playHeadingShuffle(heading, staticHeading = window.matchMedia(staticHeadingQuery)) {
     if (!heading || staticHeading.matches || !Intl.Segmenter) return () => {};
 
+    const symbols = heading.dataset.shuffleSymbols || scrambleSymbols;
     const overlay = document.createElement('span');
     overlay.className = 'heading-shuffle__overlay';
     overlay.setAttribute('aria-hidden', 'true');
@@ -100,7 +101,7 @@ export function playHeadingShuffle(heading, staticHeading = window.matchMedia(st
             state.step = step;
             state.cell.dataset.glyph = step === settleStep
                 ? state.original
-                : scrambleSymbols[Math.floor(Math.random() * scrambleSymbols.length)];
+                : symbols[Math.floor(Math.random() * symbols.length)];
         }
 
         if (finished) stop();
