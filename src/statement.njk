@@ -17,10 +17,31 @@ permalink: /statement/index.html
       <h1 class="statement__title" data-heading-shuffle data-shuffle-symbols="01" data-shuffle-speed="2" data-shuffle-steps="2">digital product designer<br>
         who turns ideas into<br>
         thoughtful experiences</h1>
+      <div class="statement__switcher" role="group" aria-label="Animation symbols" hidden>
+        <button type="button" class="statement__option" data-symbols="☻✦✱✤✜" aria-label="Decorative symbols" aria-pressed="false">☻✦✱✤✜</button>
+        <button type="button" class="statement__option" data-symbols="01" aria-label="Digits 0 and 1" aria-pressed="true">0 / 1</button>
+      </div>
     </main>
     <script type="module">
-      import { startInitialHeadingShuffle } from '../assets/js/heading-shuffle.js';
-      startInitialHeadingShuffle(document.querySelector('[data-heading-shuffle]'));
+      import { playHeadingShuffle, startInitialHeadingShuffle } from '../assets/js/heading-shuffle.js';
+
+      const heading = document.querySelector('[data-heading-shuffle]');
+      const switcher = document.querySelector('.statement__switcher');
+      const options = switcher.querySelectorAll('button[data-symbols]');
+      let stopShuffle = startInitialHeadingShuffle(heading);
+
+      for (const option of options) {
+        option.addEventListener('click', () => {
+          stopShuffle();
+          heading.dataset.shuffleSymbols = option.dataset.symbols;
+          for (const button of options) {
+            button.setAttribute('aria-pressed', String(button === option));
+          }
+          stopShuffle = playHeadingShuffle(heading);
+        });
+      }
+
+      switcher.hidden = false;
     </script>
   </body>
 </html>
