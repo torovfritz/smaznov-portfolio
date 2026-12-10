@@ -12,7 +12,12 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
   {% set art = "/assets/images/home/" %}
   {% for piece in ["design", "happy", "avatar", "worldwide"] %}
     <div class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" aria-hidden="true">
-      <img src="{{ art }}{{ piece }}{{ '.webp' if piece == 'avatar' else '.svg' }}" alt="" draggable="false">
+      {% if piece == "avatar" %}
+        <img class="home-piece__portrait" src="{{ art }}avatar.webp" alt="" draggable="false">
+        <img class="home-piece__portrait-ring" src="{{ art }}avatar.webp" alt="" draggable="false">
+      {% else %}
+        <img src="{{ art }}{{ piece }}.svg" alt="" draggable="false">
+      {% endif %}
     </div>
   {% endfor %}
   {% for piece, route in [["work", "cases"], ["education", "education"], ["resume", "resume"]] %}

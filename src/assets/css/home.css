@@ -99,7 +99,21 @@
 
 .home-piece--design { --x: -37cqw; --y: calc(-0.5 * var(--disc)); }
 .home-piece--happy { --x: -13cqw; --y: calc(-0.5 * var(--disc)); --art-width: 102.1%; }
-.home-piece--avatar { --x: 9cqw; --y: calc(-1.28 * var(--disc)); --angle: -9deg; --art-width: 122.6%; }
+.home-piece--avatar {
+  --x: 9cqw;
+  --y: calc(-1.28 * var(--disc));
+  --angle: -9deg;
+  --art-width: 122.6%;
+  --art-angle: -15deg;
+  /* Split the source portrait from the lettering along the black space between them. */
+  --portrait-cutout-start: 34% 30%;
+  --portrait-cutout: var(--portrait-cutout-start), 40% 24%, 48% 22%, 54% 23.4%, 60% 24.2%, 67% 26%,
+    72% 33%, 72% 56%, 71% 64%, 67% 71%, 62.5% 75%, 50% 76.5%, 36% 76%, 33% 74%,
+    29.5% 68%, 25.5% 63%, 28% 59%, 33% 57%, 35% 48%;
+  isolation: isolate;
+  overflow: clip;
+  background: #000;
+}
 .home-piece--worldwide {
   --x: 29cqw;
   --y: calc(-0.67 * var(--disc));
@@ -136,8 +150,16 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .home-piece--work,
 .home-piece--resume { --art-angle: 13.919deg; }
 .home-piece--education { --art-angle: -34.953deg; }
-.home-piece--avatar { --art-angle: -15deg; }
 .home-piece--worldwide { --art-angle: 45deg; }
+
+.home-piece__portrait {
+  clip-path: polygon(var(--portrait-cutout));
+  transform: translate(-50%, -50%) rotate(calc(var(--art-angle) - var(--angle)));
+}
+.home-piece__portrait-ring {
+  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--portrait-cutout), var(--portrait-cutout-start));
+  mix-blend-mode: screen;
+}
 
 #main-content .home-piece img { opacity: 1; transition: none; }
 .home-piece__label { display: none; }
