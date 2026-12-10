@@ -145,16 +145,20 @@
 a.home-piece {
   --width: calc(0.75 * var(--disc));
   --height: var(--width);
-  --art-width: 121.46%;
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
   z-index: 1;
   background-color: #3cc673;
+  color: var(--color-black);
+  text-decoration: none;
   pointer-events: auto;
   overflow: clip;
 }
 
 a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 .home-piece--work { --x: -25cqw; --y: calc(-1.31 * var(--disc)); --angle: -14deg; }
-a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 16deg; --art-width: 139.51%; }
+.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 16deg; }
 .home-piece--resume { --x: 31cqw; --y: calc(-1.57 * var(--disc)); --angle: -14deg; }
 
 .home-piece img {
@@ -167,9 +171,6 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
   pointer-events: none;
 }
 
-.home-piece--work,
-.home-piece--resume { --art-angle: 13.919deg; }
-.home-piece--education { --art-angle: -34.953deg; }
 .home-piece--worldwide { --art-angle: 45deg; }
 
 .home-piece__portrait {
@@ -182,12 +183,19 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 }
 
 #main-content .home-piece img { opacity: 1; transition: none; }
-.home-piece__label { display: none; }
+.home-piece__label {
+  /* The Figma label is 31.24 px on a 265.935 px disc. */
+  font-size: 11.747cqi;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+}
 
 @media (forced-colors: active) {
-  a.home-piece { display: grid; place-items: center; border: 2px solid LinkText; background: Canvas; }
-  a.home-piece img { display: none; }
-  .home-piece__label { display: block; font-size: clamp(10px, 3vw, 18px); color: LinkText; }
+  a.home-piece { border: 2px solid LinkText; background: Canvas; color: LinkText; }
 }
 
 .home-piece[hidden] { display: none; }

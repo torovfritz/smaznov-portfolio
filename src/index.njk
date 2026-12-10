@@ -22,8 +22,7 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
   {% endfor %}
   {% for piece, route in [["work", "cases"], ["education", "education"], ["resume", "resume"]] %}
     <a class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" href="{{ locale.prefix }}{{ routes[route] }}">
-      <img src="{{ art }}{{ piece }}.svg" alt="{{ copy.ui.home[piece] }}" draggable="false">
-      <span class="home-piece__label" aria-hidden="true">{{ copy.ui.home[piece] }}</span>
+      <span class="home-piece__label">{{ copy.ui.home[piece] }}</span>
     </a>
   {% endfor %}
   <div class="home-tilt" data-tilt-control data-tilt-unavailable="{{ copy.ui.home.tiltUnavailable }}" hidden>
