@@ -168,17 +168,11 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   --art-width: 77.35%;
   --image-angle: calc(0deg - var(--angle, 0deg));
 }
-/* Position the individual Figma exports in the original 333.54 px circle. */
-.home-piece img.home-piece__portrait-title {
+/* Position the Figma lettering export in the original 333.54 px circle. */
+.home-piece img.home-piece__portrait-ring {
   --art-width: 84.25%;
-  top: 7.88%;
-  left: 7.95%;
-  transform: none;
-}
-.home-piece img.home-piece__portrait-availability {
-  --art-width: 80.05%;
-  top: 61.43%;
-  left: 10.15%;
+  top: 7.89%;
+  left: 7.97%;
   transform: none;
 }
 
