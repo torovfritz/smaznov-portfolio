@@ -144,7 +144,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
             x: clamp(lane * edge + jitter, -edge, edge),
             y: -target.height - bounds.y - 4,
             angle,
-            vx: (random() - 0.5) * 0.45,
             spin: (random() * 2 - 1) * config.spin / 60,
         });
     }

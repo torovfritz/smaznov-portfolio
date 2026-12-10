@@ -1,4 +1,4 @@
-import { defaults, fittedDiameter, geometry, sceneSize, step } from './config.js';
+import { defaults, geometry, sceneSize, step } from './config.js';
 import { createSimulation, fitPose, planDrop, radii } from './physics.js';
 import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
 
@@ -45,7 +45,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let poses = {};
     let frame = 0;
     let live;
-    let playback;
     let opening = false;
     let destroyed = false;
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
@@ -76,7 +75,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         cancelAnimationFrame(frame);
         live?.simulation.dispose();
         live = null;
-        playback = null;
     }
 
     function tryPlacement(viewport, disc) {
@@ -149,68 +147,15 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         paint(poses);
     }
 
-    function planEntrance() {
-        let best;
-        let bestScore = Infinity;
-        let disc = size.disc;
-
-        // Test the size off-screen. No placement or contact corrections are applied to the playback.
-        for (let index = 0; index < 3; index++) {
-            const dimensions = { ...size, disc };
-            const plan = planDrop(dimensions, config, seededRandom(seed));
-            const bounds = envelope(plan.frames.at(-1), disc, config);
-            const nextDisc = fittedDiameter(size.width, size.height, {
-                width: bounds.width / disc,
-                height: bounds.height / disc,
-            });
-            const overflow = Math.max(0, bounds.width - size.width, bounds.height - size.height, -size.height - bounds.top);
-            const coverage = bounds.width * bounds.height / (size.width * size.height);
-            const excess = Math.max(0, coverage - 0.85);
-            const unusedRoom = Math.max(0, 0.8 - coverage);
-            const score = Math.abs(Math.log(disc / nextDisc)) + 4 * (overflow / disc + excess) + unusedRoom;
-            if (score < bestScore) {
-                best = { ...plan, size: dimensions };
-                bestScore = score;
-            }
-            if (Math.abs(disc - nextDisc) >= 0.1) disc = nextDisc;
-            else if (coverage < 0.8 && overflow < 0.5) disc *= Math.min(1.09, Math.sqrt(0.82 / coverage));
-            else break;
-        }
-        return best;
-    }
-
-    function play(confirmation) {
-        const { frames, order } = confirmation;
-        size = confirmation.size;
-        let last;
-        playback = { elapsed: 0, order };
-
-        function tick(now) {
-            playback.elapsed += Math.min(50, now - (last ?? now)) * debug.speed;
-            last = now;
-            const { elapsed } = playback;
-            const index = Math.floor(elapsed / step);
-            if (index >= frames.length - 1) {
-                settle(frames.at(-1));
-                return;
-            }
-            const fraction = elapsed / step - index;
-            poses = Object.fromEntries(Object.entries(frames[index]).map(([id, pose]) => [
-                id, interpolate(pose, frames[index + 1][id], fraction),
-            ]));
-            paint(poses);
-            frame = requestAnimationFrame(tick);
-        }
-        frame = requestAnimationFrame(tick);
-    }
-
     function initialDrop() {
         stop();
         opening = true;
         scene.dataset.motion = 'falling';
         poses = {};
         paint(poses);
-        frame = requestAnimationFrame(() => play(planEntrance()));
+        const simulation = createSimulation(size, config, { random: seededRandom(seed) });
+        live = { simulation, previous: poses, latest: poses };
+        runLive(true);
     }
 
     function fitFallingToViewport(viewport) {
@@ -227,18 +172,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         }));
         separateVisibleContacts(poses, size, config, { passes: 24, openTop: true });
         paint(poses);
-        if (live) {
-            live.simulation.resize(size, poses);
-            live.previous = live.latest = live.simulation.snapshot();
-            return;
-        }
-
-        const progress = playback;
-        stop();
-        const simulation = createSimulation(size, config, progress);
-        simulation.restore(poses);
-        live = { simulation, previous: poses, latest: poses };
-        runLive(true);
+        live.simulation.resize(size, poses);
+        live.previous = live.latest = live.simulation.snapshot();
     }
 
     function runLive(spawnPieces) {
@@ -255,7 +190,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
                 const quiet = simulation.advance({ spawnPieces });
                 live.latest = simulation.snapshot();
                 accumulated -= step;
-                if (quiet || ++steps >= maxLiveFrames) {
+                const limit = spawnPieces ? maxLiveFrames * 2 : maxLiveFrames;
+                if (quiet || ++steps >= limit) {
                     settle(live.latest);
                     return;
                 }
@@ -278,7 +214,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         else if (Object.keys(poses).length) fitFallingToViewport(viewport);
         else {
             size = viewport;
-            initialDrop();
+            live.simulation.resize(size);
         }
     }
 
@@ -292,9 +228,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
         size = measure();
         if (reduceMotion.matches) {
-            const plan = planEntrance();
-            size = plan.size;
-            settle(plan.frames.at(-1));
+            const { frames } = planDrop(size, config, seededRandom(seed));
+            settle(frames.at(-1));
         } else {
             initialDrop();
         }

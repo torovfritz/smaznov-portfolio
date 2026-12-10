@@ -26,7 +26,7 @@ export const defaults = {
     ellipseMass: 2.86,
     spawnDelay: 140,
     spawnJitter: 0.045,
-    spin: 0.4,
+    spin: 0,
     ellipseAngle: -45,
 };
 
