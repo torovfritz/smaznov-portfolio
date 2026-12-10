@@ -9,7 +9,6 @@
 * { box-sizing: border-box; }
 
 html { font-size: 100%; background-color: var(--color-background); }
-html:has(.site-layout) { --color-background: var(--color-white); }
 
 body {
   margin: 0;

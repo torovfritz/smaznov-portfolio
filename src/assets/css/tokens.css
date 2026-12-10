@@ -30,8 +30,7 @@
   --space-80: 5rem;
 
   /* Semantic application */
-  --color-background: #f8f7f4;
-  --color-home-background: #ebf9eb;
+  --color-background: var(--color-white);
   --color-accent: #3cc673;
   --color-surface: var(--color-white);
   --color-border: #e2e0da;
