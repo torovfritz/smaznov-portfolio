@@ -3,7 +3,6 @@ import { defaults } from './config.js';
 const groups = {
     Geometry: [
         ['width', 'Scene width (px)', 160, 4000, 1],
-        ['disc', 'Black diameter (px)', 70, 600, 1],
         ['linkRatio', 'Green diameter ratio', 0.45, 0.9, 0.01],
         ['ellipseRatio', 'Worldwide width ratio', 1, 2.3, 0.01],
         ['ellipseAspect', 'Worldwide height ratio', 0.35, 1, 0.01],
@@ -23,9 +22,6 @@ const groups = {
         ['spawnDelay', 'Spawn interval (ms)', 50, 350, 10],
         ['spawnJitter', 'Horizontal variation', 0, 0.15, 0.005],
         ['spin', 'Initial spin (rad/s)', 0, 2, 0.05],
-        ['linkAngle', 'Green tilt (°)', 0, 50, 1],
-        ['discAngle', 'Black tilt (°)', 0, 65, 1],
-        ['avatarAngle', 'Portrait tilt (°)', 0, 30, 1],
         ['ellipseAngle', 'Worldwide angle (°)', -90, 0, 1],
     ],
 };

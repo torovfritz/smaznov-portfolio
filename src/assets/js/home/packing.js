@@ -1,4 +1,4 @@
-import { contactTolerance, geometry, pieceIds } from './config.js';
+import { geometry, pieceIds } from './config.js';
 
 const axes = Array.from({ length: 32 }, (_, index) => {
     const angle = index * Math.PI / 32;
@@ -32,57 +32,6 @@ function contact(a, b) {
     return { ...normal, depth: shallowest };
 }
 
-function forbiddenHeights(piece, placed, x) {
-    const dx = x - placed.pose.x;
-    if (piece.round && placed.round) {
-        const radius = piece.support[0] + placed.support[0];
-        if (Math.abs(dx) >= radius) return null;
-        const dy = Math.sqrt(radius ** 2 - dx ** 2);
-        return [placed.pose.y - dy, placed.pose.y + dy];
-    }
-
-    let lower = -Infinity;
-    let upper = Infinity;
-    for (const [index, axis] of axes.entries()) {
-        const extent = piece.support[index] + placed.support[index];
-        const projectedX = dx * axis.x;
-        if (axis.y === 0) {
-            if (Math.abs(projectedX) >= extent) return null;
-        } else {
-            lower = Math.max(lower, (-extent - projectedX) / axis.y);
-            upper = Math.min(upper, (extent - projectedX) / axis.y);
-            if (lower >= upper) return null;
-        }
-    }
-    return [placed.pose.y + lower, placed.pose.y + upper];
-}
-
-function findSeat(piece, placed, size) {
-    const { width, height, disc } = size;
-    const edge = width / 2 - piece.edgeX;
-    const top = -height + piece.edgeY;
-    const floor = -piece.edgeY;
-    if (edge < 0 || top > floor) return null;
-
-    let best;
-    let score = Infinity;
-    const stride = disc / 18;
-    const xs = [clamp(piece.pose.x, -edge, edge), edge];
-    for (let x = -edge; x < edge; x += stride) xs.push(x);
-    for (const x of xs) {
-        const intervals = placed.map((other) => forbiddenHeights(piece, other, x)).filter(Boolean);
-        for (const y of [clamp(piece.pose.y, top, floor), floor, top, ...intervals.flat()]) {
-            if (y < top || y > floor || intervals.some(([low, high]) => y > low + 0.01 && y < high - 0.01)) continue;
-            const cost = Math.abs(x - piece.pose.x) + 1.35 * Math.abs(y - piece.pose.y);
-            if (cost < score) {
-                best = { x, y, angle: piece.pose.angle };
-                score = cost;
-            }
-        }
-    }
-    return best;
-}
-
 function packingPieces(poses, disc, config, scale) {
     return pieceIds.filter((id) => poses[id]).map((id) => {
         const shape = geometry(id, disc, config);
@@ -99,20 +48,6 @@ function packingPieces(poses, disc, config, scale) {
             support: outline.map((radius) => radius * scale),
         };
     });
-}
-
-function deepestContact(pieces) {
-    let deepest = 0;
-    for (const [index, a] of pieces.entries()) {
-        for (let other = index + 1; other < pieces.length; other++) {
-            deepest = Math.max(deepest, contact(a, pieces[other])?.depth ?? 0);
-        }
-    }
-    return deepest;
-}
-
-export function visibleIntersection(poses, size, config) {
-    return deepestContact(packingPieces(poses, size.disc, config, 1));
 }
 
 // Project contact corrections along their normals, without assigning positions to links.
@@ -140,22 +75,4 @@ export function separateVisibleContacts(poses, size, config, { passes = 3, maxTr
         if (!separated) break;
     }
     return poses;
-}
-
-// A reserve placement follows the incoming positions. All pieces use the same rules.
-export function packNearby(poses, size, config) {
-    const pieces = packingPieces(poses, size.disc, config, 1);
-    const byHeight = [...pieces].sort((a, b) => b.pose.y - a.pose.y);
-    const byWidth = [...pieces].sort((a, b) => b.edgeX - a.edgeX);
-    for (const order of [byHeight, byWidth, [...byHeight].reverse()]) {
-        const placed = [];
-        for (const piece of order) {
-            const pose = findSeat(piece, placed, size);
-            if (!pose) break;
-            placed.push({ ...piece, pose });
-        }
-        if (placed.length !== pieces.length || deepestContact(placed) > contactTolerance) continue;
-        return Object.fromEntries(placed.map(({ id, pose }) => [id, pose]));
-    }
-    return null;
 }

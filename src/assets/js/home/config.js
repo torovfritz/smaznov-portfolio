@@ -10,10 +10,8 @@ export const pieces = {
 export const pieceIds = Object.keys(pieces);
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
-export const contactTolerance = 0.12;
 
 export const defaults = {
-    disc: 355,
     linkRatio: 0.75,
     ellipseRatio: 574.059 / 354.577,
     ellipseAspect: 354.566 / 574.059,
@@ -29,45 +27,35 @@ export const defaults = {
     spawnDelay: 140,
     spawnJitter: 0.045,
     spin: 0.4,
-    linkAngle: 26,
-    discAngle: 32,
-    avatarAngle: 9,
     ellipseAngle: -45,
 };
 
+const targetCoverage = 0.85;
+const diameterStep = 1.03;
+
+export function fittedDiameter(width, height, bounds) {
+    const limit = Math.min(
+        Math.sqrt(width * height * targetCoverage / (bounds.width * bounds.height)),
+        width / bounds.width,
+        height / bounds.height,
+    );
+    // A three-percent diameter step keeps the unconstrained area between 80 and 85 percent.
+    return diameterStep ** Math.floor(Math.log(limit) / Math.log(diameterStep) + 1e-10);
+}
+
 export function sceneSize(width, height, config = defaults) {
-    const heightScale = height / (2.65 * config.disc);
-    const maxScale = heightScale >= 1
-        ? 1.2 ** Math.floor(Math.log(heightScale) / Math.log(1.2))
-        : heightScale;
-    const diameter = (scale) => config.disc * Math.min(scale * Math.min(1, heightScale), maxScale);
-    const footprint = (3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect) /
-        (3 + 3 * defaults.linkRatio ** 2 + defaults.ellipseRatio ** 2 * defaults.ellipseAspect);
-    // Also leave enough area for full-size contact outlines at the available height.
-    const needsRoom = (scale, threshold, span, area) => {
-        const size = diameter(scale);
-        const minimum = Math.max(threshold, size * span, size ** 2 / height * area * footprint);
-        return width <= minimum;
-    };
+    // Estimate the opening size before this run has a measured pile.
+    const filledArea = Math.PI / 4 * (
+        3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect
+    );
+    const aspect = width / height;
+    const footprint = filledArea / 0.7;
+    const disc = fittedDiameter(width, height, {
+        width: Math.max(config.ellipseRatio, Math.sqrt(footprint * aspect)),
+        height: Math.max(config.ellipseRatio, Math.sqrt(footprint / aspect)),
+    });
 
-    let scale = 1;
-    if (needsRoom(scale, 922, 2.58, 7)) {
-        scale = 308 / 355;
-        if (needsRoom(scale, 661, 2.14, 6.55)) {
-            scale = 262 / 355;
-            let threshold = 550;
-            while (needsRoom(scale, threshold, 2.12, 6.55)) {
-                scale *= 0.85;
-                threshold *= 0.85;
-            }
-        }
-    } else if (width >= 1680) {
-        scale = 1.2 ** (1 + Math.floor(Math.log(width / 1680) / Math.log(1.2)));
-    }
-    const disc = Math.min(diameter(scale), width / config.ellipseRatio);
-
-    const nextRatio = scale === 1 ? 308 / 355 : scale === 308 / 355 ? 262 / 308 : 0.85;
-    return { width, height, disc, nextDisc: disc * nextRatio };
+    return { width, height, disc };
 }
 
 export function geometry(id, disc, config = defaults) {
@@ -77,7 +65,6 @@ export function geometry(id, disc, config = defaults) {
             width: disc * config.ellipseRatio,
             height: disc * config.ellipseRatio * config.ellipseAspect,
             angle: config.ellipseAngle,
-            tilt: Infinity,
             mass: config.ellipseMass,
         };
     }
@@ -86,7 +73,6 @@ export function geometry(id, disc, config = defaults) {
         width: diameter,
         height: diameter,
         angle: group === 'link' ? 0 : angle,
-        tilt: group === 'link' ? config.linkAngle : id === 'avatar' ? config.avatarAngle : config.discAngle,
         mass: group === 'link' ? config.linkMass : 1,
     };
 }
