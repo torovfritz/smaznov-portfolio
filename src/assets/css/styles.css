@@ -283,11 +283,10 @@ a:focus-visible,
   border-radius: 1000px;
   padding: 0.25rem;
   background: var(--color-black);
-  color: var(--color-white);
   font: inherit;
   font-size: var(--text-size);
-  font-weight: var(--font-bold);
-  line-height: 1;
+  font-weight: var(--font-semibold);
+  line-height: var(--text-line);
   letter-spacing: var(--tracking-label);
   white-space: nowrap;
   cursor: pointer;
@@ -317,7 +316,7 @@ a:focus-visible,
 }
 .scroll-menu__label {
   opacity: 0;
-  color: var(--color-white);
+  color: var(--color-inverse-text);
   -webkit-mask-image: linear-gradient(to right, #000 40%, transparent 50%);
   mask-image: linear-gradient(to right, #000 40%, transparent 50%);
   -webkit-mask-size: 250% 100%;

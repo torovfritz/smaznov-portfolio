@@ -34,7 +34,7 @@
   --color-accent: #3cc673;
   --color-surface: var(--color-white);
   --color-border: #e2e0da;
-  --color-inverse-text: var(--color-background);
+  --color-inverse-text: #f8f7f4;
   --color-text: var(--color-black);
   --color-text-secondary: var(--color-grey);
   --color-current-link: var(--color-grey);
