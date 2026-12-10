@@ -2,8 +2,9 @@
   <ul class="site-nav__list" role="list">
     {% for key, path in routes %}
       {% if key != "main" %}
+        {% set label = copy.ui.home['work' if key == 'cases' else key] %}
         <li class="site-nav__item">
-          <a class="site-nav__link" href="{{ locale.prefix }}{{ path }}" data-nav-key="{{ key }}"{% if pageKey == key %} aria-current="page" aria-disabled="true" tabindex="-1"{% endif %}>{{ copy.ui.pages[key].title | lower }}</a>
+          <a class="site-nav__link" href="{{ locale.prefix }}{{ path }}" data-nav-key="{{ key }}"{% if pageKey == key %} aria-current="page" aria-disabled="true" tabindex="-1"{% endif %}>{{ label }}</a>
         </li>
       {% endif %}
     {% endfor %}
