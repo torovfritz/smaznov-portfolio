@@ -144,7 +144,7 @@ a.home-piece {
   place-items: center;
   container-type: inline-size;
   z-index: 1;
-  background-color: #3cc673;
+  background-color: var(--color-accent);
   color: var(--color-black);
   text-decoration: none;
   pointer-events: auto;
@@ -172,11 +172,22 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   --art-width: 77.35%;
   --image-angle: calc(0deg - var(--angle, 0deg));
 }
-/* Position the Figma lettering export in the original 333.54 px circle. */
-.home-piece img.home-piece__portrait-ring {
-  --art-width: 84.25%;
-  top: 7.89%;
-  left: 7.97%;
+/* Figma exports these paths with the 15-degree rotation of the selected instance baked in. */
+.home-piece__portrait-lettering {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-15deg);
+}
+.home-piece img.home-piece__portrait-title {
+  --art-width: 94.76%;
+  top: -1.75%;
+  left: 6.86%;
+  transform: none;
+}
+.home-piece img.home-piece__portrait-availability {
+  --art-width: 85.17%;
+  top: 50.60%;
+  left: 0.45%;
   transform: none;
 }
 
@@ -184,12 +195,13 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 .home-piece__label {
   /* The Figma label is 31.24 px on a 265.935 px disc. */
   font-size: 11.747cqi;
-  font-weight: 600;
+  font-weight: var(--font-semibold);
   line-height: 1.42;
   letter-spacing: -0.03em;
   text-align: center;
   text-decoration: underline;
   text-underline-offset: 0.1em;
+  text-decoration-thickness: 0.05em;
 }
 
 @media (forced-colors: active) {

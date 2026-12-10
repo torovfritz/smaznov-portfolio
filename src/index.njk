@@ -14,7 +14,10 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
     <div class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" aria-hidden="true">
       {% if piece == "avatar" %}
         <img class="home-piece__portrait" src="{{ art }}avatar-face.webp" alt="" draggable="false">
-        <img class="home-piece__portrait-ring" src="{{ art }}avatar-ring.svg" alt="" draggable="false">
+        <span class="home-piece__portrait-lettering">
+          <img class="home-piece__portrait-title" src="{{ art }}avatar-title.svg" alt="" draggable="false">
+          <img class="home-piece__portrait-availability" src="{{ art }}avatar-availability.svg" alt="" draggable="false">
+        </span>
       {% else %}
         <img src="{{ art }}{{ piece }}.svg" alt="" draggable="false">
       {% endif %}
