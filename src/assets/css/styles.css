@@ -264,17 +264,16 @@ a:focus-visible,
   flex: none;
   gap: 0.125rem;
   width: 2.25rem;
-  max-width: calc(100vw - 2 * var(--space-16));
   height: 2.25rem;
   overflow: hidden;
   border: 0;
   border-radius: 1000px;
   padding: 0.25rem;
   background: var(--color-black);
-  color: var(--color-inverse-text);
+  color: var(--color-white);
   font: inherit;
   font-size: var(--text-size);
-  font-weight: var(--font-semibold);
+  font-weight: var(--font-bold);
   line-height: 1;
   letter-spacing: var(--tracking-label);
   white-space: nowrap;
@@ -304,20 +303,26 @@ a:focus-visible,
   border-radius: 50%;
 }
 .scroll-menu__label {
-  flex: none;
   opacity: 0;
-  color: var(--color-inverse-text);
+  color: var(--color-white);
+  -webkit-mask-image: linear-gradient(to right, #000 40%, transparent 50%);
+  mask-image: linear-gradient(to right, #000 40%, transparent 50%);
+  -webkit-mask-size: 250% 100%;
+  mask-size: 250% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: opacity 220ms ease,
+              -webkit-mask-position var(--scroll-menu-reveal-duration, 360ms) cubic-bezier(0.3, 0.15, 0.25, 1),
+              mask-position var(--scroll-menu-reveal-duration, 360ms) cubic-bezier(0.3, 0.15, 0.25, 1);
 }
 .scroll-menu--expanded .scroll-menu__label {
   opacity: 1;
-  animation: scroll-menu-label-in 460ms ease-in-out 90ms both;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
 }
 .scroll-menu__button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-
-@keyframes scroll-menu-label-in {
-  from { opacity: 0; transform: translateX(0.375rem); }
-  to { opacity: 1; transform: translateX(0); }
-}
 
 @keyframes scroll-menu-circle-in {
   0% { transform: scale(0); animation-timing-function: cubic-bezier(0.18, 0.75, 0.3, 1); }
@@ -382,7 +387,6 @@ a:focus-visible,
   .has-js #main-content img,
   .image-placeholder { transition: none; }
   .has-js .image-placeholder:not(.image-placeholder--ready) { animation: show-image-placeholder 0s 400ms both; }
-  .scroll-menu, .scroll-menu__button { transition-duration: 0.01ms; transition-delay: 0ms; }
-  .scroll-menu--visible .scroll-menu__button,
-  .scroll-menu--expanded .scroll-menu__label { animation: none; }
+  .scroll-menu, .scroll-menu__button, .scroll-menu__label { transition-duration: 0.01ms; transition-delay: 0ms; }
+  .scroll-menu--visible .scroll-menu__button { animation: none; }
 }

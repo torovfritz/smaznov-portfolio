@@ -36,7 +36,9 @@ export function createScrollMenu() {
       if (reducedMotion.matches) {
         clearTimeout(expansionTimer);
         menu.classList.add('scroll-menu--expanded');
-      } else if ((!wasVisible || wasLeaving) && !menu.classList.contains('scroll-menu--expanded')) {
+      } else if (wasLeaving) {
+        menu.classList.add('scroll-menu--expanded');
+      } else if (!wasVisible) {
         expansionTimer = setTimeout(() => menu.classList.add('scroll-menu--expanded'), 198);
       }
     } else {
