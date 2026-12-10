@@ -42,7 +42,7 @@
     <a class="skip-link" href="#main-content">{{ copy.ui.skipToContent }}</a>
     <div class="site-layout">
       {% include "home-header.njk" %}
-      <main class="site-layout__content" id="main-content" tabindex="-1" {% if pageKey == "main" %}aria-label="{{ pageText.title }}"{% else %}aria-labelledby="page-title"{% endif %} data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}" data-section-label="{{ sectionLabel }}">
+      <main class="site-layout__content" id="main-content" tabindex="-1" {% if pageKey == "main" %}aria-label="{{ pageText.title }}"{% else %}aria-labelledby="page-title"{% endif %} data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}">
         {% if pageKey != "main" %}<h1 class="visually-hidden" id="page-title">{{ pageText.title }}</h1>{% endif %}
         <div class="site-layout__content-inner">
           {{ content | safe }}

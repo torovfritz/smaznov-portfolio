@@ -45,7 +45,12 @@
 
 .site-layout:has([data-home-scene]) .home-header :is(a, summary) { pointer-events: auto; }
 .home-header__brand img { flex: none; border-radius: 50%; }
-.home-header__brand-label { padding-block-start: 8px; overflow-wrap: anywhere; }
+.home-header__brand-label {
+  padding-block-start: 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .home-header nav { flex: 0 0 auto; max-inline-size: 50%; padding-block-start: 8px; text-align: end; overflow-wrap: anywhere; }
 .home-header__links { list-style: none; }
 .home-header__links a { text-decoration: none; }
@@ -54,7 +59,6 @@
 
 @media (max-width: 40rem) {
   .home-header .home-header__brand { gap: 6px; }
-  .home-header__brand-label > span { display: block; }
   .home-header__desktop-menu { display: none; }
   .home-header__mobile-menu { display: block; }
   .home-header__mobile-menu summary { min-height: 24px; list-style: none; cursor: pointer; }

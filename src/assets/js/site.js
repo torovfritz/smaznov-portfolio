@@ -127,8 +127,8 @@ function updatePersistentElements() {
         if (pageKey === 'main') brand.setAttribute('aria-current', 'page');
         else brand.removeAttribute('aria-current');
     });
-    document.querySelectorAll('[data-brand-section]').forEach((label) => {
-        label.textContent = page.dataset.sectionLabel;
+    document.querySelectorAll('[data-brand-label]').forEach((label) => {
+        label.textContent = page.dataset.pageLabel;
     });
 
     scrollMenu.refresh(page.dataset.pageLabel);

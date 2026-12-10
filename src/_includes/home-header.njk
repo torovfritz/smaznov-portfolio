@@ -8,7 +8,7 @@
 <header class="home-header" data-site-header>
   <a class="site-brand home-header__brand" href="{{ locale.prefix }}{{ routes.main }}"{% if pageKey == "main" %} aria-current="page"{% endif %}>
     <img src="/assets/images/home/portrait.png" alt="" width="40" height="40">
-    <span class="home-header__brand-label"><span>{{ copy.ui.home.brand }}</span><span data-brand-section>{{ sectionLabel }}</span></span>
+    <span class="home-header__brand-label" data-brand-label>{{ pageLabel }}</span>
   </a>
   <nav aria-label="{{ copy.ui.navigationLabel }}">
     <div class="home-header__desktop-menu">{{ homeLinks() }}</div>
