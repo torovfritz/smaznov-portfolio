@@ -1,5 +1,6 @@
 import Matter from 'matter-js';
-import { collisionOverlap, decorativeDiscs, defaults, geometry, pieceIds, pieces, step } from './config.js';
+import { packOpening, separateVisibleContacts } from './packing.js';
+import { collisionClearance, collisionOverlap, decorativeDiscs, defaults, geometry, pieceIds, pieces, step } from './config.js';
 
 const { Bodies, Body, Composite, Engine, Events, Sleeping } = Matter;
 const wallThickness = 120;
@@ -40,13 +41,15 @@ export function createSimulation(size, config = defaults, { random = Math.random
     const left = Bodies.rectangle(0, -1800, wallThickness, 4200, wall);
     const right = Bodies.rectangle(0, -1800, wallThickness, 4200, wall);
     const floor = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
+    let ceiling;
     Composite.add(engine.world, [left, right, floor]);
 
     const bodies = {};
     let { width, disc } = size;
     let wallInset = disc * collisionOverlap(size, config) / 2;
-    let collisionDiameter = disc - 2 * wallInset;
+    let collisionDiameter = disc * (1 + collisionClearance) - 2 * wallInset;
     let targetInset = wallInset;
+    let targetDiameter = collisionDiameter;
     let time = elapsed;
     let stillTime = 0;
     let target = size;
@@ -63,13 +66,13 @@ export function createSimulation(size, config = defaults, { random = Math.random
         Body.setPosition(left, { x: leftX, y: left.position.y });
         Body.setPosition(right, { x: rightX, y: right.position.y });
         Body.setPosition(floor, { x: 0, y: wallThickness / 2 - wallInset });
+        if (ceiling) Body.setPosition(ceiling, { x: 0, y: -target.height - wallThickness / 2 + wallInset });
     }
     moveWalls();
 
     function adjustCollisionSizes() {
-        const desiredDiameter = disc - 2 * targetInset;
         const maxChange = Math.max(0.5, disc * (widening ? 0.016 : 0.007));
-        const next = approach(collisionDiameter, desiredDiameter, maxChange);
+        const next = approach(collisionDiameter, targetDiameter, maxChange);
         if (next !== collisionDiameter) {
             const ratio = next / collisionDiameter;
             for (const body of Object.values(bodies)) {
@@ -234,10 +237,27 @@ export function createSimulation(size, config = defaults, { random = Math.random
         body.force.x += body.mass * clamp((safeX - body.position.x) * 0.000003, -0.00032, 0.00032);
     }
 
+    function spreadIntoFreeSpace() {
+        const active = Object.values(bodies);
+        if (!active.length) return;
+        const leftmost = active.reduce((edge, body) => body.bounds.min.x < edge.bounds.min.x ? body : edge);
+        const rightmost = active.reduce((edge, body) => body.bounds.max.x > edge.bounds.max.x ? body : edge);
+        const innerWall = Math.min(width, target.width) / 2 - wallInset;
+        const clearance = disc * 0.025;
+        const leftGap = innerWall + leftmost.bounds.min.x - clearance;
+        const rightGap = innerWall - rightmost.bounds.max.x - clearance;
+        leftmost.force.x -= leftmost.mass * clamp(leftGap * 0.000009, 0, 0.00065);
+        rightmost.force.x += rightmost.mass * clamp(rightGap * 0.000009, 0, 0.00065);
+    }
+
     function advance({ spawnPieces = false } = {}) {
         time += step;
         damped = retargeted && !spawnPieces;
         engine.gravity.y = config.gravity / 1000 * (damped && !widening ? 0.72 : 1);
+        if (damped && !ceiling) {
+            ceiling = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
+            Composite.add(engine.world, ceiling);
+        }
 
         // Only inward travel is limited, so the walls cannot step through the discs.
         width = approach(width, target.width, config.wallSpeed * step / 1000);
@@ -253,9 +273,20 @@ export function createSimulation(size, config = defaults, { random = Math.random
             tuneResizeMotion(body);
             guide(body, id);
         }
-        Engine.update(engine, step);
-
+        if (damped) spreadIntoFreeSpace();
         const values = Object.values(bodies);
+        const before = values.map(({ position }) => ({ ...position }));
+        Engine.update(engine, step);
+        if (bodies.worldwide) {
+            const shape = geometry('worldwide', disc, config);
+            const angle = bodies.worldwide.angle;
+            const fitted = clamp(angle, (shape.angle - shape.tilt) * radians, (shape.angle + shape.tilt) * radians);
+            if (fitted !== angle) {
+                Body.setAngle(bodies.worldwide, fitted);
+                Body.setAngularVelocity(bodies.worldwide, 0);
+            }
+        }
+
         if (damped) {
             const speedLimit = widening ? 7 : 5;
             for (const body of values) {
@@ -263,10 +294,21 @@ export function createSimulation(size, config = defaults, { random = Math.random
                 if (body.angularSpeed > 0.022) Body.setAngularSpeed(body, 0.022);
             }
         }
+        if (damped && targetInset === 0 && collisionDiameter === targetDiameter && width === target.width &&
+            values.length === pieceIds.length && values.every((body) => body.speed < 1.25)) {
+            const visible = Object.fromEntries(pieceIds.map((id) => [
+                id, fitPose(id, { ...bodies[id].position, angle: bodies[id].angle }, target, config, true),
+            ]));
+            const positions = separateVisibleContacts(visible, target, config);
+            for (const [id, position] of Object.entries(positions)) Body.setPosition(bodies[id], position);
+        }
         const quiet = values.length === pieceIds.length && width === target.width &&
-            wallInset === targetInset && collisionDiameter === disc - 2 * targetInset &&
-            values.every((body) => body.isSleeping ||
-                (body.speed < 0.27 && Math.abs(body.angularSpeed) < 0.006));
+            wallInset === targetInset && collisionDiameter === targetDiameter &&
+            values.every((body, index) => {
+                const { x, y } = before[index];
+                const travel = Math.hypot(body.position.x - x, body.position.y - y);
+                return body.isSleeping || (travel < 0.3 && body.speed < 0.27 && Math.abs(body.angularSpeed) < 0.006);
+            });
         stillTime = quiet ? stillTime + step : 0;
         return stillTime >= 200;
     }
@@ -296,8 +338,10 @@ export function createSimulation(size, config = defaults, { random = Math.random
         if (size.width > width) openWalls(size.width);
 
         target = size;
+        engine.positionIterations = 16;
         disc = size.disc;
         targetInset = disc * collisionOverlap(size, config) / 2;
+        targetDiameter = disc * (1 + collisionClearance) - 2 * targetInset;
         retargeted = true;
         stillTime = 0;
     }
@@ -383,10 +427,11 @@ export function fallbackPose(size, config = defaults, discOrder = decorativeDisc
         worldwide: [halfWidth, 0, config.ellipseAngle],
     };
     discOrder.forEach((id, index) => { layout[id] = slots[index]; });
-    return Object.fromEntries(pieceIds.map((id) => {
+    const poses = Object.fromEntries(pieceIds.map((id) => {
         const [x, y, angle] = layout[id];
         return [id, fitPose(id, { x: x * disc, y: y * disc, angle: angle * radians }, size, config, true)];
     }));
+    return packOpening(poses, size, config);
 }
 
 export function planDrop(size, config = defaults, random = Math.random, { landing, order } = {}) {

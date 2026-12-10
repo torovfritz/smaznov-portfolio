@@ -5,7 +5,7 @@ const groups = {
         ['width', 'Scene width (px)', 160, 4000, 1],
         ['disc', 'Black diameter (px)', 70, 600, 1],
         ['linkRatio', 'Green diameter ratio', 0.45, 0.9, 0.01],
-        ['overlap', 'Base overlap', 0, 0.18, 0.01],
+        ['overlap', 'Minimum overlap', 0, 0.18, 0.01],
         ['ellipseRatio', 'Worldwide width ratio', 1, 2.3, 0.01],
         ['ellipseAspect', 'Worldwide height ratio', 0.35, 1, 0.01],
     ],

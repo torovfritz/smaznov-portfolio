@@ -1,4 +1,4 @@
-import { collisionOverlap, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
+import { collisionClearance, collisionOverlap, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
 import { createSimulation, fallbackPose, fitPose, planDrop } from './physics.js';
 
 const version = 1;
@@ -57,7 +57,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         if (playground) {
             const inset = live?.simulation.wallInset ?? collisionOverlap(size, config) * size.disc / 2;
             const width = live?.simulation.width ?? size.width;
-            const collisionDiameter = live?.simulation.collisionDiameter ?? size.disc - 2 * inset;
+            const collisionDiameter = live?.simulation.collisionDiameter ?? size.disc * (1 + collisionClearance) - 2 * inset;
             const collisionInset = (1 - collisionDiameter / size.disc) * 50;
             scene.style.setProperty('--arena-width', `${width - 2 * inset}px`);
             scene.style.setProperty('--floor-offset', `${inset}px`);

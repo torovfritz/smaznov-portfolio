@@ -10,13 +10,14 @@ export const pieces = {
 export const pieceIds = Object.keys(pieces);
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
+export const collisionClearance = 0.02;
 
 export const defaults = {
     disc: 355,
     linkRatio: 0.75,
     ellipseRatio: 574.059 / 354.577,
     ellipseAspect: 354.566 / 574.059,
-    overlap: 0.03,
+    overlap: 0,
     gravity: 1050,
     bounce: 0.30,
     friction: 0.20,
@@ -48,23 +49,29 @@ export function sceneSize(width, height, config = defaults) {
         scale *= 1.2 ** (1 + Math.floor(Math.log(width / 1680) / Math.log(1.2)));
     }
 
-    // Height and width cap the tiers independently, so widening the window
-    // cannot select a smaller disc when the available height stays the same.
-    const heightScale = height / (2.1 * config.disc);
+    // Short viewports shrink every width tier, preserving the size changes
+    // and leaving enough height for the discs to stack.
+    const heightScale = height / (2.4 * config.disc);
     const heightTier = heightScale >= 1
         ? 1.2 ** Math.floor(Math.log(heightScale) / Math.log(1.2))
-        : 0.8 ** Math.ceil(Math.log(heightScale) / Math.log(0.8));
-    const disc = Math.min(config.disc * Math.min(scale, heightTier), width * 0.95 / config.ellipseRatio);
+        : heightScale;
+    const tier = Math.min(scale * Math.min(1, heightScale), heightTier);
+    const disc = Math.min(config.disc * tier, width * 0.95 / config.ellipseRatio);
 
     return { width, height, disc };
 }
 
 export function collisionOverlap({ width, height, disc }, config = defaults) {
-    // At the narrow end of a tier, allow deeper overlaps before the next jump.
-    // The illustrations keep their exact dimensions throughout the tier.
-    const density = 5 * disc ** 2 / (width * height);
-    const compression = Math.max(0, density - 0.48) * 0.76;
-    return config.overlap + Math.min(0.31, Math.round(compression * 50) / 50);
+    const footprint = Math.PI / 4 * (
+        3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect
+    ) * disc ** 2;
+    // Full outlines stay in contact until the available width or area gets tight.
+    const density = footprint / (width * height);
+    const verticalRoom = Math.min(1, Math.max(0, (height / disc - 2.2) / 1.2));
+    const comfortableWidth = (width > 840 ? 2.9 : width > 587 ? 2.64 : 2.4) - 0.1 * verticalRoom;
+    const widthPressure = 0.9 * (1 - width / (disc * comfortableWidth));
+    const areaPressure = 1 - Math.sqrt(0.69 / density);
+    return Math.min(0.31, Math.max(config.overlap, widthPressure, areaPressure));
 }
 
 export function geometry(id, disc, config = defaults) {
