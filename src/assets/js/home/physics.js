@@ -1,6 +1,7 @@
 import Matter from 'matter-js';
 import { defaults, geometry, pieceIds, pieces, step } from './config.js';
 import { packAbove } from './packing.js';
+import { createImpactDeformation } from './squash.js';
 
 const { Bodies, Body, Composite, Engine, Query, Sleeping } = Matter;
 const wallThickness = 120;
@@ -32,6 +33,7 @@ export function radii(shape, angle) {
 
 export function createSimulation(size, config = defaults, { random = Math.random } = {}) {
     const engine = Engine.create({ enableSleeping: true, positionIterations: 12, velocityIterations: 6 });
+    const squash = createImpactDeformation(engine, config);
     engine.gravity.y = config.gravity / 1000;
     const wall = { isStatic: true, friction: config.friction };
     const left = Bodies.rectangle(0, -1800, wallThickness, 4200, wall);
@@ -95,6 +97,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
             body = Bodies.polygon(x, y, ellipseVertices, shape.width * coverRadius / 2, options);
         }
         Body.setMass(body, shape.mass);
+        squash.register(body, disc);
         Body.setAngle(body, angle);
         Body.setVelocity(body, { x: vx, y: vy });
         Body.setAngularVelocity(body, spin);
@@ -116,6 +119,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
                 vx: body.velocity.x,
                 vy: body.velocity.y,
                 spin: body.angularVelocity,
+                deformation: squash.matrix(body),
             };
         }
         return poses;
@@ -190,8 +194,11 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
         const values = Object.values(bodies);
         const before = values.map(({ position }) => ({ ...position }));
-        for (let index = 0; index < substeps; index++) Engine.update(engine, step / substeps);
-        const quiet = values.length === pieceIds.length &&
+        for (let index = 0; index < substeps; index++) {
+            squash.update(disc);
+            Engine.update(engine, step / substeps);
+        }
+        const quiet = !squash.active && values.length === pieceIds.length &&
             values.every((body, index) => {
                 const { x, y } = before[index];
                 const travel = Math.hypot(body.position.x - x, body.position.y - y);

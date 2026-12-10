@@ -1,6 +1,7 @@
 import { defaults, geometry, sceneSize, step } from './config.js';
 import { createSimulation, fitPose, planDrop, radii } from './physics.js';
 import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
+import { flatDeformation } from './squash.js';
 
 const version = 1;
 const maxLiveFrames = 285;
@@ -14,11 +15,17 @@ function seededRandom(seed) {
 }
 
 function interpolate(a, b, fraction) {
+    const from = a.deformation ?? flatDeformation;
+    const to = b.deformation ?? flatDeformation;
+    const deformation = a.deformation || b.deformation
+        ? from.map((value, index) => value + (to[index] - value) * fraction)
+        : undefined;
     return {
         ...a,
         x: a.x + (b.x - a.x) * fraction,
         y: a.y + (b.y - a.y) * fraction,
         angle: a.angle + (b.angle - a.angle) * fraction,
+        deformation,
     };
 }
 
@@ -65,6 +72,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             element.style.setProperty('--x', `${pose.x}px`);
             element.style.setProperty('--y', `${pose.y}px`);
             element.style.setProperty('--angle', `${pose.angle}rad`);
+            element.style.setProperty('--deformation', pose.deformation ? `matrix(${pose.deformation.join(',')})` : 'translate(0)');
         }
         if (playground) {
             scene.style.setProperty('--arena-width', `${size.width}px`);
@@ -139,6 +147,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         stop();
         opening = false;
         scene.dataset.motion = 'settled';
+        for (const pose of Object.values(positions)) delete pose.deformation;
         poses = positions;
         paint(poses);
     }

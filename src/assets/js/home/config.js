@@ -16,6 +16,7 @@ export const defaults = {
     ellipseAspect: 354.566 / 574.059,
     gravity: 2900,
     bounce: 0.03,
+    rubberness: 0.35,
     compression: 0.005,
     friction: 0.20,
     staticFriction: 0.30,
