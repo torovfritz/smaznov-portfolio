@@ -8,7 +8,6 @@ export const pieces = {
     resume: { group: 'link', angle: -12 },
 };
 export const pieceIds = Object.keys(pieces);
-export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
 
 export const defaults = {
@@ -23,7 +22,7 @@ export const defaults = {
     air: 0.003,
     linkMass: 0.67,
     ellipseMass: 2.86,
-    spawnJitter: 0.045,
+    spawnJitter: 0.01,
     entryDrop: 0.5,
     spin: 0,
     ellipseAngle: -45,

@@ -1,6 +1,6 @@
 import Matter from 'matter-js';
-import { decorativeDiscs, defaults, geometry, pieceIds, pieces, step } from './config.js';
-import { packNearby } from './packing.js';
+import { defaults, geometry, pieceIds, pieces, step } from './config.js';
+import { packAbove } from './packing.js';
 
 const { Bodies, Body, Composite, Engine, Query, Sleeping } = Matter;
 const wallThickness = 120;
@@ -10,6 +10,17 @@ const ellipseVertices = 64;
 const coverRadius = 1 / Math.cos(Math.PI / ellipseVertices);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+// Horizontal lane between the walls and the bottom edge's height in disc diameters.
+const launchLayout = {
+    design: { lane: -1, height: 0.25 },
+    work: { lane: -0.52, height: 0.93 },
+    happy: { lane: -0.36, height: 0.005 },
+    avatar: { lane: 0.06, height: 0.76 },
+    education: { lane: 0.19, height: 0.01 },
+    resume: { lane: 0.57, height: 1.09 },
+    worldwide: { lane: 1, height: 0 },
+};
+
 export function radii(shape, angle) {
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
@@ -17,15 +28,6 @@ export function radii(shape, angle) {
         x: Math.hypot(shape.width * cos, shape.height * sin) / 2,
         y: Math.hypot(shape.width * sin, shape.height * cos) / 2,
     };
-}
-
-function spawnOrder(random) {
-    const discs = [...decorativeDiscs];
-    for (let index = discs.length - 1; index > 0; index--) {
-        const other = Math.floor(random() * (index + 1));
-        [discs[index], discs[other]] = [discs[other], discs[index]];
-    }
-    return ['education', 'worldwide', ...discs, 'work', 'resume'];
 }
 
 export function createSimulation(size, config = defaults, { random = Math.random } = {}) {
@@ -43,12 +45,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
     let { disc } = size;
     let stillTime = 0;
     let target = size;
-    const bornInOrder = spawnOrder(random);
-    const launchLanes = bornInOrder.map((_, index) => -0.83 + index * 1.66 / (bornInOrder.length - 1));
-    for (let index = launchLanes.length - 1; index > 0; index--) {
-        const other = Math.floor(random() * (index + 1));
-        [launchLanes[index], launchLanes[other]] = [launchLanes[other], launchLanes[index]];
-    }
 
     function moveWalls() {
         const leftX = -target.width / 2 - wallThickness / 2;
@@ -129,32 +125,33 @@ export function createSimulation(size, config = defaults, { random = Math.random
         for (const [id, pose] of Object.entries(poses)) add(createBody(id, pose));
     }
 
-    function launchPose(id, index) {
+    function launchPose(id) {
         const shape = geometry(id, disc, config);
         const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
-        const angle = (originAngle + (random() * 2 - 1) * 15) * radians;
+        const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
         const bounds = radii(shape, angle);
         const edge = Math.max(0, target.width / 2 - bounds.x * coverRadius);
-        const lane = launchLanes[index];
+        const { lane, height } = launchLayout[id];
         const jitter = (random() * 2 - 1) * target.width * config.spawnJitter;
         return {
             x: clamp(lane * edge + jitter, -edge, edge),
-            y: -bounds.y,
+            y: -bounds.y - height * disc,
             angle,
             spin: (random() * 2 - 1) * config.spin / 60,
         };
     }
 
     function releasePieces() {
-        const preferred = Object.fromEntries(bornInOrder.map((id, index) => [id, launchPose(id, index)]));
-        const height = bornInOrder.reduce((sum, id) => sum + geometry(id, disc, config).width, 0) * 2;
-        const staged = packNearby(preferred, { width: target.width / coverRadius, height, disc }, config, 1.005);
+        const preferred = Object.fromEntries(pieceIds.map((id) => [id, launchPose(id)]));
+        const staged = packAbove(preferred, disc, config, 1.005);
         // Begin partway through the offscreen fall so the group enters in quick succession.
         const vy = Math.sqrt(2 * config.gravity * target.height * config.entryDrop) * step / 1000;
-        const launchEdge = -target.height - vy - 4;
+        const lowest = Math.max(...Object.entries(staged).map(([id, pose]) =>
+            pose.y + radii(geometry(id, disc, config), pose.angle).y * coverRadius,
+        ));
+        const launchEdge = -target.height - vy - 4 - lowest;
         // Check the actual collision shapes while staging, before the first physics step.
-        for (const id of bornInOrder) {
-            const pose = staged?.[id] ?? preferred[id];
+        for (const [id, pose] of Object.entries(staged)) {
             const body = createBody(id, { ...pose, y: pose.y + launchEdge, vy, spin: preferred[id].spin });
             const others = Object.values(bodies);
             if (Query.collides(body, others).length) {
@@ -205,7 +202,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     return {
         advance, resize, restore, snapshot,
-        order: bornInOrder,
         dispose() {
             Composite.clear(engine.world, false);
             Engine.clear(engine);
@@ -236,5 +232,5 @@ export function planDrop(size, config = defaults, random = Math.random) {
         if (settled) break;
     }
     simulation.dispose();
-    return { frames, order: simulation.order };
+    return { frames };
 }

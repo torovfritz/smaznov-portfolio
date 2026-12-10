@@ -115,6 +115,26 @@ export function visibleIntersection(poses, size, config) {
     return deepestContact(packingPieces(poses, size.disc, config, 1));
 }
 
+export function packAbove(poses, disc, config, clearance) {
+    const pieces = packingPieces(poses, disc, config, clearance);
+    pieces.sort((a, b) => (b.pose.y + b.edgeY) - (a.pose.y + a.edgeY));
+    const placed = [];
+
+    for (const piece of pieces) {
+        const { x, angle } = piece.pose;
+        let { y } = piece.pose;
+        const intervals = placed.map((other) => forbiddenHeights(piece, other, x)).filter(Boolean);
+        // Keep the lane and lift the piece only as far as the contacts require.
+        intervals.sort((a, b) => b[1] - a[1]);
+        for (const [low, high] of intervals) {
+            if (y > low && y < high) y = low;
+        }
+        placed.push({ ...piece, pose: { x, y, angle } });
+    }
+
+    return Object.fromEntries(placed.map(({ id, pose }) => [id, pose]));
+}
+
 // Project contact corrections along their normals, without assigning positions to links.
 export function separateVisibleContacts(poses, size, config, { passes = 3, maxTravel = 1.5, openTop = false } = {}) {
     const { width, height, disc } = size;
@@ -143,8 +163,8 @@ export function separateVisibleContacts(poses, size, config, { passes = 3, maxTr
 }
 
 // A reserve placement follows the incoming positions. All pieces use the same rules.
-export function packNearby(poses, size, config, clearance = 1) {
-    const pieces = packingPieces(poses, size.disc, config, clearance);
+export function packNearby(poses, size, config) {
+    const pieces = packingPieces(poses, size.disc, config, 1);
     const byHeight = [...pieces].sort((a, b) => b.pose.y - a.pose.y);
     const byWidth = [...pieces].sort((a, b) => b.edgeX - a.edgeX);
     for (const order of [byHeight, byWidth, [...byHeight].reverse()]) {
