@@ -235,9 +235,20 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .physics-playground__settings p { margin: 0 0 2px; color: #514d47; }
 .physics-playground__slider {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(3rem, 0.7fr) 5ch;
+  grid-template-columns: minmax(0, 1fr) minmax(2rem, 0.7fr) minmax(0, 5.25rem);
   align-items: center;
   gap: 8px;
 }
 .physics-playground__slider input { width: 100%; margin: 0; }
-.physics-playground__slider output { text-align: end; font-variant-numeric: tabular-nums; }
+.physics-playground__slider input[type="number"] {
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid #d5d2cb;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}

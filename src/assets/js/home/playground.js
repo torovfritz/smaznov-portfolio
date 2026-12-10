@@ -42,14 +42,13 @@ const sections = [
     },
 ];
 
-const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
-
 function slider([name, caption, min, max, step, value = defaults[name]]) {
+    const initial = Number(value.toFixed(3));
     return `
         <div class="physics-playground__slider">
             <label for="physics-${name}">${caption}</label>
-            <input id="physics-${name}" type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}">
-            <output for="physics-${name}"></output>
+            <input id="physics-${name}" type="range" name="${name}" min="${min}" max="${max}" step="any" data-increment="${step}" value="${initial}">
+            <input type="number" aria-label="${caption}, точное значение" min="${min}" max="${max}" step="any" value="${initial}">
         </div>`;
 }
 
@@ -85,10 +84,6 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
     const width = form.elements.namedItem('width');
     let settings = { ...defaults };
 
-    function showValue(input) {
-        input.nextElementSibling.value = format.format(input.valueAsNumber);
-    }
-
     function updateDebug() {
         const fields = form.elements;
         composition.setDebug({
@@ -99,27 +94,47 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
         });
     }
 
-    const sliders = [...form.querySelectorAll('input[type="range"]')];
-    sliders.forEach(showValue);
+    function updatePreview(input) {
+        if (input === width) scene.style.maxWidth = `${width.value}%`;
+        if (input.name === 'speed' || input.type === 'checkbox') updateDebug();
+    }
 
     form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' || event.target.type !== 'number') return;
+        event.preventDefault();
+        event.target.blur();
+    });
     form.addEventListener('input', ({ target }) => {
-        if (target.type === 'range') showValue(target);
-        if (target === width) scene.style.maxWidth = `${width.value}%`;
-        if (target.name === 'speed' || target.type === 'checkbox') updateDebug();
+        if (target.type === 'number') return;
+        if (target.type === 'range') {
+            const increment = Number(target.dataset.increment);
+            const min = Number(target.min);
+            const snapped = Math.round((target.valueAsNumber - min) / increment) * increment + min;
+            target.value = Number(snapped.toFixed(3));
+            target.nextElementSibling.value = target.value;
+        }
+        updatePreview(target);
     });
     form.addEventListener('change', ({ target }) => {
-        if (!Object.hasOwn(defaults, target.name)) return;
-        settings[target.name] = target.valueAsNumber;
+        const input = target.type === 'number' ? target.previousElementSibling : target;
+        if (target.type === 'number') {
+            // The range constrains the typed value to the same bounds as the slider.
+            if (Number.isFinite(target.valueAsNumber)) input.value = target.value;
+            target.value = input.value;
+            updatePreview(input);
+        }
+        if (!Object.hasOwn(defaults, input.name)) return;
+        if (settings[input.name] === input.valueAsNumber) return;
+        settings[input.name] = input.valueAsNumber;
         composition.tune(settings);
     });
     form.addEventListener('reset', (event) => {
         event.preventDefault();
-        for (const input of sliders) {
-            input.value = input.defaultValue;
-            showValue(input);
+        for (const input of form.querySelectorAll('input')) {
+            if (input.type === 'checkbox') input.checked = input.defaultChecked;
+            else input.value = input.defaultValue;
         }
-        for (const input of form.querySelectorAll('input[type="checkbox"]')) input.checked = input.defaultChecked;
         scene.style.removeProperty('max-width');
         settings = { ...defaults };
         updateDebug();
