@@ -1,9 +1,4 @@
-const surpriseSymbols = ['⚽️', '🏀', '⚾️', '🎾', '🎱'];
-
-export const surprisePieces = Array.from({ length: 20 }, (_, index) => ({
-    id: `emoji-${index + 1}`,
-    symbol: surpriseSymbols[index % surpriseSymbols.length],
-}));
+export const surprisePieces = [{ id: 'otter', symbol: '🦦' }];
 export const surprisePieceIds = surprisePieces.map(({ id }) => id);
 
 export const pieces = {
@@ -14,12 +9,7 @@ export const pieces = {
     avatar: { group: 'disc', angle: 0 },
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
-    ...Object.fromEntries(surprisePieceIds.map((id, index) => [id, {
-        group: 'disc',
-        angle: index % 2 === 0 ? -12 : 12,
-        // Spread the sizes across the drop instead of staging them smallest to largest.
-        sizeScale: 0.65 + 0.7 * ((index * 7) % surprisePieceIds.length) / (surprisePieceIds.length - 1),
-    }])),
+    otter: { group: 'disc', angle: 0, sizeScale: 0.78 },
 };
 export const pieceIds = Object.keys(pieces).filter((id) => !surprisePieceIds.includes(id));
 export const step = 1000 / 60;

@@ -1,5 +1,5 @@
 import Matter from 'matter-js';
-import { defaults, geometry, pieceIds, pieces, step, surprisePieceIds } from './config.js';
+import { defaults, geometry, pieceIds, pieces, step } from './config.js';
 import { packAbove } from './packing.js';
 import { createImpactDeformation } from './squash.js';
 
@@ -9,7 +9,6 @@ const radians = Math.PI / 180;
 const substeps = 3;
 const ellipseVertices = 64;
 const coverRadius = 1 / Math.cos(Math.PI / ellipseVertices);
-const emojiColumns = 5;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Horizontal lane between the walls and the bottom edge's height in disc diameters.
@@ -21,10 +20,7 @@ const launchLayout = {
     education: { lane: 0.19, height: 0.01 },
     resume: { lane: 0.57, height: 1.09 },
     worldwide: { lane: 1, height: 0 },
-    ...Object.fromEntries(surprisePieceIds.map((id, index) => [id, {
-        lane: (index % emojiColumns) * 2 / (emojiColumns - 1) - 1,
-        height: Math.floor(index / emojiColumns) * 0.85,
-    }])),
+    otter: { lane: 0, height: 0 },
 };
 
 export function radii(shape, angle) {
@@ -36,25 +32,18 @@ export function radii(shape, angle) {
     };
 }
 
-export function launchPoses({ width, disc }, config, { random = () => 0.5, ids = pieceIds, shuffle = false } = {}) {
-    const slots = ids.map((id) => launchLayout[id]);
-    if (shuffle) {
-        for (let index = slots.length - 1; index > 0; index--) {
-            const other = Math.floor(random() * (index + 1));
-            [slots[index], slots[other]] = [slots[other], slots[index]];
-        }
-    }
-
-    return Object.fromEntries(ids.map((id, index) => {
+export function launchPoses({ width, disc }, config, { random = () => 0.5, ids = pieceIds } = {}) {
+    return Object.fromEntries(ids.map((id) => {
         const shape = geometry(id, disc, config);
         const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
         const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
         const bounds = radii(shape, angle);
         const edge = Math.max(0, width / 2 - bounds.x * coverRadius);
-        const { lane, height } = slots[index];
+        const { lane, height } = launchLayout[id];
+        const horizontal = id === 'otter' ? random() * 2 - 1 : lane;
         const jitter = (random() * 2 - 1) * width * config.spawnJitter;
         return [id, {
-            x: clamp(lane * edge + jitter, -edge, edge),
+            x: clamp(horizontal * edge + jitter, -edge, edge),
             y: -bounds.y - height * disc,
             angle,
             spin: (random() * 2 - 1) * config.spin / 60,
@@ -161,7 +150,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function releasePieces() {
-        const preferred = launchPoses(target, config, { random, ids, shuffle: ids === surprisePieceIds });
+        const preferred = launchPoses(target, config, { random, ids });
         const staged = packAbove(preferred, disc, config, 1.005);
         // Begin partway through the offscreen fall so the group enters in quick succession.
         const vy = Math.sqrt(2 * config.gravity * target.height * config.entryDrop) * step / 1000;
