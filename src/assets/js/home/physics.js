@@ -23,7 +23,7 @@ function spawnOrder(random) {
         const other = Math.floor(random() * (index + 1));
         [discs[index], discs[other]] = [discs[other], discs[index]];
     }
-    return ['education', 'worldwide', ...discs, 'work', 'resume'];
+    return ['education', 'worldwide', ...discs, 'work', 'resume'].filter((id) => pieceIds.includes(id));
 }
 
 function collisionSpeed(pair) {

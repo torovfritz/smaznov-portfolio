@@ -7,7 +7,8 @@ export const pieces = {
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
 };
-export const pieceIds = Object.keys(pieces);
+// Temporarily omit Worldwide to isolate its effect on the drop.
+export const pieceIds = Object.keys(pieces).filter((id) => id !== 'worldwide');
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
 
@@ -45,9 +46,10 @@ export function fittedDiameter(width, height, bounds) {
 
 export function sceneSize(width, height, config = defaults) {
     // Estimate the opening size before this run has a measured pile.
-    const filledArea = Math.PI / 4 * (
-        3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect
-    );
+    const filledArea = pieceIds.reduce((area, id) => {
+        const { width, height } = geometry(id, 1, config);
+        return area + Math.PI * width * height / 4;
+    }, 0);
     const aspect = width / height;
     const footprint = filledArea / 0.7;
     const disc = fittedDiameter(width, height, {
