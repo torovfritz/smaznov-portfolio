@@ -33,7 +33,7 @@ function collisionSpeed(pair) {
     return Math.abs(relativeX * normal.x + relativeY * normal.y);
 }
 
-export function createSimulation(size, config = defaults, { random = Math.random, order, elapsed = 0 } = {}) {
+export function createSimulation(size, config = defaults, { random = Math.random, order, elapsed = 0, landing } = {}) {
     const engine = Engine.create({ enableSleeping: true, positionIterations: 8, velocityIterations: 6 });
     engine.gravity.y = config.gravity / 1000;
     const wall = { isStatic: true, friction: config.friction };
@@ -116,6 +116,19 @@ export function createSimulation(size, config = defaults, { random = Math.random
         Body.setAngle(body, angle);
         Body.setVelocity(body, { x: vx, y: vy });
         Body.setAngularVelocity(body, spin);
+        if (landing) {
+            // Reserve landings keep the opening layout when no free-drop trial finds it.
+            const category = 2 ** (pieceIds.indexOf(id) + 1);
+            const filter = { category, mask: category };
+            body.collisionFilter = { ...body.collisionFilter, ...filter };
+            Body.setInertia(body, Infinity);
+            const bottom = body.bounds.max.y - body.position.y;
+            const stop = Bodies.rectangle(x, landing[id].y + bottom + wallThickness / 2, shape.width, wallThickness, {
+                isStatic: true,
+                collisionFilter: filter,
+            });
+            Composite.add(engine.world, stop);
+        }
         bodies[id] = body;
         Composite.add(engine.world, body);
     }
@@ -140,6 +153,12 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function spawn(id, index) {
+        const shape = geometry(id, disc, config);
+        if (landing) {
+            const { x, angle } = landing[id];
+            add(id, { x, angle, y: -target.height - radii(shape, angle).y - 4 });
+            return;
+        }
         const jitter = (random() * 2 - 1) * Math.min(width, 4.12 * disc) * config.spawnJitter;
         const spread = clamp((width / disc - 3.2) / 0.8, 0, 1);
         const edge = 0.5 - 0.50 * disc / width;
@@ -149,7 +168,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
             work: -0.25 * (1 - spread) - (0.5 - 0.62 * disc / width) * spread,
             resume: 0.38 * (1 - spread) + (0.5 - 0.78 * disc / width) * spread,
         }[id] ?? [-0.38 * (1 - spread) - edge * spread, -0.15, 0.13][index - 2];
-        const shape = geometry(id, disc, config);
         const angle = ((id === 'worldwide' ? shape.angle : pieces[id].angle) + (random() * 2 - 1) * Math.min(shape.tilt * 0.60, 16)) * radians;
         const bounds = radii(shape, angle);
         add(id, {
@@ -187,7 +205,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
     });
 
     function guide(body, id) {
-        if (body.isSleeping) return;
+        if (body.isSleeping || landing) return;
         const { angle, tilt } = geometry(id, disc, config);
         const relative = body.angle - angle * radians;
         const limit = tilt * radians;
@@ -371,8 +389,8 @@ export function fallbackPose(size, config = defaults, discOrder = decorativeDisc
     }));
 }
 
-export function planDrop(size, config = defaults, random = Math.random) {
-    const simulation = createSimulation(size, config, { random });
+export function planDrop(size, config = defaults, random = Math.random, { landing, order } = {}) {
+    const simulation = createSimulation(size, config, { random, landing, order });
     const frames = [];
     let settled = false;
     const steps = 285 + Math.ceil(Math.max(0, size.height - 950) / 16);
@@ -381,10 +399,9 @@ export function planDrop(size, config = defaults, random = Math.random) {
         frames.push(simulation.snapshot());
         if (settled) break;
     }
-    const { order } = simulation;
     const final = frames.at(-1);
     // At the time limit, finish on a readable layout if only subpixel motion remains.
     settled ||= Object.values(final).every(({ vx, vy, spin }) => Math.hypot(vx, vy) <= 1 && Math.abs(spin) <= 0.012);
     simulation.dispose();
-    return { frames, order, settled, valid: validPose(final, size, config) };
+    return { frames, order: simulation.order, settled, valid: validPose(final, size, config) };
 }

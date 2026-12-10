@@ -1,34 +1,11 @@
 import { collisionOverlap, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
 import { createSimulation, fallbackPose, fitPose, planDrop } from './physics.js';
 
-const storageKey = 'portfolio.homeComposition';
 const version = 1;
 const maxAttempts = 8;
 const maxLiveFrames = 270;
 const maxResizeTravel = 14;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function readScene() {
-    try {
-        const stored = JSON.parse(sessionStorage.getItem(storageKey));
-        if (stored?.version !== version) return null;
-        const { size, poses } = stored;
-        if (['width', 'height', 'disc'].some((key) => !Number.isFinite(size[key]) || size[key] <= 0)) return null;
-        if (!pieceIds.every((id) => ['x', 'y', 'angle'].every((key) => Number.isFinite(poses[id]?.[key])))) return null;
-        return stored;
-    } catch {
-        return null;
-    }
-}
-
-function saveScene(poses, size) {
-    try {
-        const visible = Object.fromEntries(pieceIds.map((id) => [id, fitPose(id, poses[id], size, defaults, true)]));
-        sessionStorage.setItem(storageKey, JSON.stringify({ version, size, poses: visible }));
-    } catch {
-        // The composition also works with storage disabled.
-    }
-}
 
 function seededRandom(seed) {
     return () => {
@@ -52,7 +29,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let seed = Math.floor(Math.random() * 4294967296);
     let size;
     let poses = {};
-    let hasSessionPose = false;
     let frame = 0;
     let live;
     let playback;
@@ -97,19 +73,12 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         playback = null;
     }
 
-    function remember(positions, dimensions) {
-        if (playground) return;
-        saveScene(positions, dimensions);
-        hasSessionPose = true;
-    }
-
     function settle(positions) {
         stop();
         opening = false;
         scene.dataset.motion = 'settled';
         poses = positions;
         draw(poses, { fitTop: true });
-        remember(poses, size);
     }
 
     function startFrame(callback) {
@@ -121,7 +90,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         const { frames, order } = confirmation;
         let last;
         playback = { elapsed: 0, order };
-        remember(frames.at(-1), size);
         scene.dataset.motion = 'falling';
 
         function play(now) {
@@ -159,23 +127,20 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             } else if (++attempts < maxAttempts) {
                 startFrame(attempt);
             } else {
-                const order = candidate.order.filter((id) => decorativeDiscs.includes(id));
-                settle(fallbackPose(size, config, order));
+                const discOrder = candidate.order.filter((id) => decorativeDiscs.includes(id));
+                const landing = fallbackPose(size, config, discOrder);
+                fall(planDrop(size, config, random, { landing, order: candidate.order }));
             }
         }
         startFrame(attempt);
     }
 
-    function settleWithoutMotion(positions = poses) {
-        settle(!opening && pieceIds.every((id) => positions[id]) ? positions : fallbackPose(size, config));
+    function settleWithoutMotion() {
+        settle(!opening && pieceIds.every((id) => poses[id]) ? poses : fallbackPose(size, config));
     }
 
-    function relayout(oldSize, from = poses) {
-        if (reduceMotion.matches) {
-            settleWithoutMotion(from);
-            return;
-        }
-
+    function relayout(oldSize) {
+        const from = poses;
         scene.dataset.motion = opening ? 'falling' : 'resizing';
         if (live) {
             live.simulation.resize(size);
@@ -250,45 +215,30 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         if (reduceMotion.matches && ticking) settleWithoutMotion();
     }
 
-    size = measure();
-    const stored = playground ? null : readScene();
-    if (stored) {
-        hasSessionPose = true;
-        poses = stored.poses;
-        if (stored.size.width === size.width && stored.size.height === size.height && stored.size.disc === size.disc) {
-            settle(poses);
-        } else {
-            relayout(stored.size, poses);
-        }
-    } else if (reduceMotion.matches) {
-        settle(fallbackPose(size, config));
-    } else {
-        initialDrop();
+    function replay({ regenerate = false } = {}) {
+        if (regenerate) seed = Math.floor(Math.random() * 4294967296);
+        size = measure();
+        if (reduceMotion.matches) settle(fallbackPose(size, config));
+        else initialDrop();
     }
+
+    function onPageShow(event) {
+        if (event.persisted) replay({ regenerate: true });
+    }
+
+    replay();
 
     const observer = new ResizeObserver(onResize);
     observer.observe(scene);
     reduceMotion.addEventListener('change', onMotionChange);
-
-    function persistOnExit() {
-        if (playground) return;
-        if (!opening && pieceIds.every((id) => poses[id])) remember(poses, size);
-        else if (!hasSessionPose) remember(fallbackPose(size), size);
-    }
-    window.addEventListener('pagehide', persistOnExit);
+    window.addEventListener('pageshow', onPageShow);
 
     return {
         tune(parameters) {
             config = { ...defaults, ...parameters };
-            size = measure();
-            if (reduceMotion.matches) settle(fallbackPose(size, config));
-            else initialDrop();
+            replay();
         },
-        replay({ regenerate = false } = {}) {
-            if (regenerate) seed = Math.floor(Math.random() * 4294967296);
-            if (reduceMotion.matches) settle(fallbackPose(size, config));
-            else initialDrop();
-        },
+        replay,
         setDebug(options) {
             debug = { ...debug, ...options };
             scene.classList.toggle('show-bounds', debug.bounds);
@@ -299,11 +249,10 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         destroy() {
             if (destroyed) return;
             destroyed = true;
-            persistOnExit();
             stop();
             observer.disconnect();
             reduceMotion.removeEventListener('change', onMotionChange);
-            window.removeEventListener('pagehide', persistOnExit);
+            window.removeEventListener('pageshow', onPageShow);
         },
     };
 }
