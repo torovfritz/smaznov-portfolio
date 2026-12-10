@@ -13,6 +13,8 @@ npm run dev
 
 Откройте адрес, напечатанный Eleventy в терминале (по умолчанию `http://localhost:8080`). Остановка — `Ctrl+C`.
 
+Добавьте `?physics` к адресу главной в режиме `npm run dev`, чтобы открыть Physics Playground и настроить композицию.
+
 ```sh
 npm run build
 ```

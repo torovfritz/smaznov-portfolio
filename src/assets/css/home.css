@@ -155,3 +155,68 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
     to { visibility: visible; }
   }
 }
+
+.home-scene[data-playground] { width: 100%; justify-self: center; }
+
+.home-scene.show-bounds::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto var(--floor-offset) 50%;
+  border: 2px dashed #0083cf;
+  border-top: 0;
+  width: var(--arena-width);
+  z-index: 3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.show-collisions .home-piece::before {
+  content: "";
+  position: absolute;
+  inset: var(--collision-inset);
+  border: 2px dashed #0083cf;
+  border-radius: 50%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.show-order a.home-piece::after {
+  content: var(--order);
+  position: absolute;
+  inset: 10% auto auto 50%;
+  min-width: 24px;
+  padding: 2px 6px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  text-align: center;
+  font-size: 15px;
+  transform: translateX(-50%);
+}
+
+.home-piece--work { --order: "1"; }
+.home-piece--education { --order: "2"; }
+.home-piece--resume { --order: "3"; }
+
+.physics-playground {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  width: min(320px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #000;
+  border-radius: 8px;
+  background: #fff;
+  color: #000;
+  font-size: 14px;
+}
+
+.physics-playground summary { cursor: pointer; font-weight: 700; }
+.physics-playground__controls { display: grid; gap: 8px; margin-block-start: 10px; }
+.physics-playground__actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.physics-playground fieldset { display: grid; gap: 4px; margin: 0; min-width: 0; }
+.physics-playground label { display: flex; align-items: center; gap: 4px; }
+.physics-playground input:is([type="number"], [type="range"]) { margin-inline-start: auto; width: 7em; }

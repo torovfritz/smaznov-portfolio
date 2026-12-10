@@ -172,10 +172,15 @@ async function updateHomeScene() {
     if (!scene) return;
 
     try {
-        const { mountHomeScene } = await import(homeBundle.href);
+        const { mountHomeScene, mountPlayground } = await import(homeBundle.href);
         if (mount !== homeMount || !scene.isConnected) return;
-        const composition = mountHomeScene(scene);
-        disposeHome = () => composition.destroy();
+        const playground = scene.hasAttribute('data-playground') && new URLSearchParams(location.search).has('physics');
+        const composition = mountHomeScene(scene, { playground });
+        const disposePlayground = playground ? mountPlayground(scene, composition) : () => {};
+        disposeHome = () => {
+            disposePlayground();
+            composition.destroy();
+        };
     } catch (error) {
         console.error('Unable to start the home composition', error);
     }

@@ -41,6 +41,7 @@ export default function (eleventyConfig) {
     const svg = readFileSync(path, "utf8");
     return svg.replace("<svg ", '<svg class="inline-logo" aria-hidden="true" focusable="false" ');
   });
+  eleventyConfig.addGlobalData("physicsPlayground", () => process.env.ELEVENTY_RUN_MODE === "serve");
   eleventyConfig.on("eleventy.before", () => Promise.all(scripts.map(bundleScript)));
   eleventyConfig.addWatchTarget("./src/assets/js/home/");
 
