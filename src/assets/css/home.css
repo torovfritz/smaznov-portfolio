@@ -188,23 +188,56 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 
 .physics-playground {
   position: fixed;
-  top: 12px;
-  left: 12px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 5;
-  width: min(320px, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
+  max-width: calc(100vw - 32px);
+  max-height: min(30rem, calc(100dvh - 32px));
   overflow: auto;
-  padding: 12px;
-  border: 1px solid #000;
-  border-radius: 8px;
-  background: #fff;
-  color: #000;
-  font-size: 14px;
+  overscroll-behavior: contain;
+  border: 1px solid #d5d2cb;
+  border-radius: 12px;
+  background: #f8f7f4;
+  color: #191915;
+  box-shadow: 0 4px 18px #211c1726;
+  font-size: 0.875rem;
+  line-height: 1.35;
 }
 
-.physics-playground summary { cursor: pointer; font-weight: 700; }
-.physics-playground__controls { display: grid; gap: 8px; margin-block-start: 10px; }
-.physics-playground__actions { display: flex; flex-wrap: wrap; gap: 4px; }
-.physics-playground fieldset { display: grid; gap: 4px; margin: 0; min-width: 0; }
-.physics-playground label { display: flex; align-items: center; gap: 4px; }
-.physics-playground input:is([type="number"], [type="range"]) { margin-inline-start: auto; width: 7em; }
+.physics-playground[open] { width: 21rem; }
+.physics-playground summary { cursor: pointer; font-weight: 600; }
+.physics-playground > summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 10px 12px;
+  background: #f8f7f4;
+}
+.physics-playground :is(summary, button, input):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
+}
+.physics-playground__controls { display: grid; gap: 8px; padding: 0 12px 12px; }
+.physics-playground__actions { display: flex; flex-wrap: wrap; gap: 6px; padding-block-end: 4px; }
+.physics-playground button {
+  padding: 5px 8px;
+  border: 1px solid #d5d2cb;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.physics-playground button:hover { border-color: currentColor; }
+.physics-playground__section { border-top: 1px solid #d5d2cb; }
+.physics-playground__section > summary { padding-block-start: 8px; }
+.physics-playground__settings { display: grid; gap: 6px; margin-block-start: 8px; }
+.physics-playground__settings p { margin: 0 0 2px; color: #514d47; }
+.physics-playground__slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3rem, 0.7fr) 5ch;
+  align-items: center;
+  gap: 8px;
+}
+.physics-playground__slider input { width: 100%; margin: 0; }
+.physics-playground__slider output { text-align: end; font-variant-numeric: tabular-nums; }

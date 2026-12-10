@@ -1,73 +1,93 @@
 import { defaults } from './config.js';
 
-const groups = {
-    Geometry: [
-        ['width', 'Scene width (px)', 160, 4000, 1],
-        ['linkRatio', 'Green diameter ratio', 0.45, 0.9, 0.01],
-        ['ellipseRatio', 'Worldwide width ratio', 1, 2.3, 0.01],
-        ['ellipseAspect', 'Worldwide height ratio', 0.35, 1, 0.01],
-    ],
-    Mechanics: [
-        ['gravity', 'Gravity (px/s²)', 300, 3500, 10],
-        ['bounce', 'Restitution', 0, 0.9, 0.01],
-        ['friction', 'Dynamic friction', 0, 1, 0.01],
-        ['staticFriction', 'Static friction', 0, 1, 0.01],
-        ['air', 'Air resistance', 0, 0.15, 0.001],
-        ['linkMass', 'Green disc mass', 0.2, 2, 0.01],
-        ['ellipseMass', 'Worldwide mass', 1, 6, 0.01],
-    ],
-    Entrance: [
-        ['spawnJitter', 'Horizontal variation', 0, 0.15, 0.005],
-        ['spin', 'Initial spin (rad/s)', 0, 2, 0.05],
-        ['ellipseAngle', 'Worldwide angle (°)', -90, 0, 1],
-    ],
-};
+const sections = [
+    {
+        title: 'Падение',
+        settings: [
+            ['gravity', 'Гравитация, px/с²', 300, 6000, 10],
+            ['air', 'Сопротивление воздуха', 0, 0.1, 0.001],
+            ['entryDrop', 'Разгон за экраном', 0, 1, 0.01],
+            ['spawnJitter', 'Разброс по ширине', 0, 0.15, 0.005],
+            ['spin', 'Начальное вращение, рад/с', 0, 2, 0.05],
+        ],
+    },
+    {
+        title: 'Столкновения',
+        hint: 'Упругость меняет отскок. Вдавливание задаёт, насколько глубоко контуры могут зайти друг в друга при контакте.',
+        settings: [
+            ['bounce', 'Упругость', 0, 1, 0.01],
+            ['compression', 'Вдавливание, px', 0, 12, 0.005],
+            ['friction', 'Трение при движении', 0, 1, 0.01],
+            ['staticFriction', 'Трение в покое', 0, 1, 0.01],
+        ],
+    },
+    {
+        title: 'Размеры и масса',
+        settings: [
+            ['linkRatio', 'Диаметр зелёных кругов', 0.45, 0.9, 0.01],
+            ['ellipseRatio', 'Ширина овала', 1, 2.3, 0.001],
+            ['ellipseAspect', 'Пропорции овала', 0.35, 1, 0.001],
+            ['ellipseAngle', 'Угол овала, °', -90, 0, 1],
+            ['linkMass', 'Масса зелёных кругов', 0.2, 2, 0.01],
+            ['ellipseMass', 'Масса овала', 1, 6, 0.01],
+        ],
+    },
+    {
+        title: 'Просмотр',
+        diagnostics: true,
+        settings: [
+            ['width', 'Ширина сцены, %', 25, 100, 1, 100],
+            ['speed', 'Скорость прогона, ×', 0.15, 1, 0.05, 1],
+        ],
+    },
+];
 
-export function mountPlayground(scene, composition) {
+const format = new Intl.NumberFormat('ru', { maximumFractionDigits: 3 });
+
+function slider([name, caption, min, max, step, value = defaults[name]]) {
+    return `
+        <div class="physics-playground__slider">
+            <label for="physics-${name}">${caption}</label>
+            <input id="physics-${name}" type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}">
+            <output for="physics-${name}"></output>
+        </div>`;
+}
+
+export function mountPlayground(scene, composition, { open = false } = {}) {
     const panel = document.createElement('details');
     panel.className = 'physics-playground';
+    panel.lang = 'ru';
+    panel.open = open;
     panel.innerHTML = `
-        <summary>Physics Playground</summary>
+        <summary>Настройки физики</summary>
         <form class="physics-playground__controls">
             <div class="physics-playground__actions">
-                <button type="button" data-action="replay">Replay drop</button>
-                <button type="button" data-action="new">New composition</button>
-                <button type="reset">Reset</button>
-                <button type="button" data-action="export">Export JSON</button>
+                <button type="button" data-action="replay">Повторить</button>
+                <button type="button" data-action="new">Новый разброс</button>
+                <button type="reset">Сбросить</button>
+                <button type="button" data-action="export">Скачать JSON</button>
             </div>
-            <fieldset>
-                <legend>Diagnostics</legend>
-                <label><input type="checkbox" name="bounds"> Scene boundaries</label>
-                <label><input type="checkbox" name="shapes"> Collision shapes</label>
-                <label><input type="checkbox" name="order"> Navigation order</label>
-                <label>Playback speed <input type="range" name="speed" min="0.15" max="1" step="0.05" value="1"></label>
-            </fieldset>
+            ${sections.map(({ title, hint, settings, diagnostics }, index) => `
+                <details class="physics-playground__section" name="physics-sections"${index === 0 ? ' open' : ''}>
+                    <summary>${title}</summary>
+                    <div class="physics-playground__settings">
+                        ${hint ? `<p>${hint}</p>` : ''}
+                        ${settings.map(slider).join('')}
+                        ${diagnostics ? `
+                            <label><input type="checkbox" name="bounds"> Границы сцены</label>
+                            <label><input type="checkbox" name="shapes"> Контуры объектов</label>
+                            <label><input type="checkbox" name="order"> Порядок ссылок</label>` : ''}
+                    </div>
+                </details>`).join('')}
         </form>`;
 
     const form = panel.querySelector('form');
-    const configInputs = [];
-    for (const [name, settings] of Object.entries(groups)) {
-        const fieldset = document.createElement('fieldset');
-        const legend = document.createElement('legend');
-        legend.textContent = name;
-        fieldset.append(legend);
-
-        for (const [key, caption, min, max, step] of settings) {
-            const label = document.createElement('label');
-            const input = document.createElement('input');
-            input.type = key === 'width' ? 'range' : 'number';
-            input.name = key;
-            input.min = min;
-            input.max = key === 'width' ? Math.min(max, scene.clientWidth) : max;
-            input.step = step;
-            input.defaultValue = key === 'width' ? scene.clientWidth : defaults[key];
-            label.append(caption, input);
-            fieldset.append(label);
-            if (key !== 'width') configInputs.push(input);
-        }
-        form.append(fieldset);
-    }
     const width = form.elements.namedItem('width');
+    let settings = { ...defaults };
+
+    function showValue(input) {
+        input.nextElementSibling.value = format.format(input.valueAsNumber);
+    }
 
     function updateDebug() {
         const fields = form.elements;
@@ -79,39 +99,40 @@ export function mountPlayground(scene, composition) {
         });
     }
 
-    function tune() {
-        if (!form.checkValidity()) return;
-        const settings = Object.fromEntries(configInputs.map((input) => [
-            input.name, Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : defaults[input.name],
-        ]));
-        composition.tune(settings);
-    }
+    const sliders = [...form.querySelectorAll('input[type="range"]')];
+    sliders.forEach(showValue);
 
     form.addEventListener('submit', (event) => event.preventDefault());
-    form.addEventListener('input', (event) => {
-        if (event.target === width) scene.style.maxWidth = `${width.value}px`;
-        else updateDebug();
+    form.addEventListener('input', ({ target }) => {
+        if (target.type === 'range') showValue(target);
+        if (target === width) scene.style.maxWidth = `${width.value}%`;
+        if (target.name === 'speed' || target.type === 'checkbox') updateDebug();
     });
-    form.addEventListener('change', (event) => {
-        if (configInputs.includes(event.target)) tune();
+    form.addEventListener('change', ({ target }) => {
+        if (!Object.hasOwn(defaults, target.name)) return;
+        settings[target.name] = target.valueAsNumber;
+        composition.tune(settings);
     });
     form.addEventListener('reset', (event) => {
         event.preventDefault();
-        for (const input of form.querySelectorAll('input')) {
+        for (const input of sliders) {
             input.value = input.defaultValue;
-            input.checked = input.defaultChecked;
+            showValue(input);
         }
+        for (const input of form.querySelectorAll('input[type="checkbox"]')) input.checked = input.defaultChecked;
         scene.style.removeProperty('max-width');
+        settings = { ...defaults };
         updateDebug();
-        tune();
+        composition.tune(settings);
     });
-    form.addEventListener('click', (event) => {
-        const action = event.target.dataset.action;
+    form.addEventListener('click', ({ target }) => {
+        const action = target.dataset.action;
         if (action === 'replay') composition.replay();
         if (action === 'new') composition.replay({ regenerate: true });
         if (action === 'export') {
-            const config = JSON.stringify(composition.exportState(), null, 2);
-            const url = URL.createObjectURL(new Blob([config], { type: 'application/json' }));
+            const state = { ...composition.exportState(), widthPercent: width.valueAsNumber };
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
             link.download = 'home-physics.json';
@@ -119,7 +140,14 @@ export function mountPlayground(scene, composition) {
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
     });
-    panel.open = true;
+    panel.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !panel.open) return;
+        panel.open = false;
+        panel.firstElementChild.focus();
+    });
     document.body.append(panel);
-    return () => panel.remove();
+    return () => {
+        panel.remove();
+        scene.style.removeProperty('max-width');
+    };
 }

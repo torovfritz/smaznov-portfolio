@@ -174,9 +174,10 @@ async function updateHomeScene() {
     try {
         const { mountHomeScene, mountPlayground } = await import(homeBundle.href);
         if (mount !== homeMount || !scene.isConnected) return;
-        const playground = scene.hasAttribute('data-playground') && new URLSearchParams(location.search).has('physics');
+        const playground = scene.hasAttribute('data-playground');
         const composition = mountHomeScene(scene, { playground });
-        const disposePlayground = playground ? mountPlayground(scene, composition) : () => {};
+        const open = new URLSearchParams(location.search).has('physics');
+        const disposePlayground = playground ? mountPlayground(scene, composition, { open }) : () => {};
         disposeHome = () => {
             disposePlayground();
             composition.destroy();

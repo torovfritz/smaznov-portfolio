@@ -81,7 +81,8 @@ export function createSimulation(size, config = defaults, { random = Math.random
             frictionStatic: config.staticFriction,
             frictionAir: config.air,
             restitution: config.bounce,
-            slop: 0.015,
+            // Matter scales this tolerance by the fraction of a frame per update.
+            slop: config.compression * substeps,
             sleepThreshold: 40,
         };
         let body;
@@ -149,7 +150,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
         const height = bornInOrder.reduce((sum, id) => sum + geometry(id, disc, config).width, 0) * 2;
         const staged = packNearby(preferred, { width: target.width / coverRadius, height, disc }, config, 1.005);
         // Begin partway through the offscreen fall so the group enters in quick succession.
-        const vy = Math.sqrt(config.gravity * target.height) * step / 1000;
+        const vy = Math.sqrt(2 * config.gravity * target.height * config.entryDrop) * step / 1000;
         const launchEdge = -target.height - vy - 4;
         // Check the actual collision shapes while staging, before the first physics step.
         for (const id of bornInOrder) {

@@ -258,7 +258,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             scene.classList.toggle('show-collisions', debug.shapes);
             scene.classList.toggle('show-order', debug.order);
         },
-        exportState() { return { version, config, size, poses }; },
+        exportState() { return { version, seed, config, size, poses, debug }; },
         destroy() {
             if (destroyed) return;
             destroyed = true;
