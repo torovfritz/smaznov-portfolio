@@ -1,10 +1,12 @@
-import { collisionClearance, collisionOverlap, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
+import { collisionClearance, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
 import { createSimulation, fallbackPose, fitPose, planDrop } from './physics.js';
+import { separateVisibleContacts, visibleIntersection } from './packing.js';
 
 const version = 1;
 const maxAttempts = 8;
 const maxLiveFrames = 270;
-const maxResizeTravel = 14;
+const maxResizeTravel = 18;
+const maxIntersection = 0.18;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function seededRandom(seed) {
@@ -28,6 +30,9 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let config = { ...defaults };
     let seed = Math.floor(Math.random() * 4294967296);
     let size;
+    let drawn = {};
+    let drawnDiameter;
+    let sizeLimit;
     let poses = {};
     let frame = 0;
     let live;
@@ -38,16 +43,52 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
 
     function measure() {
-        return sceneSize(Math.max(1, scene.clientWidth), Math.max(1, scene.clientHeight), config);
+        const measured = sceneSize(Math.max(1, scene.clientWidth), Math.max(1, scene.clientHeight), config);
+        if (sizeLimit && sizeLimit.height === measured.height && measured.width <= sizeLimit.width + 0.08 * sizeLimit.disc &&
+            measured.disc > sizeLimit.disc) {
+            return { ...measured, disc: sizeLimit.disc, nextDisc: sizeLimit.nextDisc };
+        }
+        sizeLimit = undefined;
+        return measured;
+    }
+
+    function dropSize() {
+        const { nextDisc } = size;
+        size = { ...size, disc: nextDisc, nextDisc: nextDisc * 0.85 };
+        sizeLimit = size;
     }
 
     function draw(positions, { fitTop = false } = {}) {
+        // Follow the physical walls during a fast inward drag, rather than pinning
+        // each disc independently to a side that the simulation is still moving.
+        const width = Math.max(size.width, live?.simulation.width ?? size.width);
+        const arena = { ...size, width };
+        let visible = Object.fromEntries(Object.entries(positions).map(([id, pose]) => [
+            id, fitPose(id, pose, arena, config, fitTop),
+        ]));
+        if (visibleIntersection(visible, arena, config) > maxIntersection) {
+            separateVisibleContacts(visible, arena, config, {
+                passes: 26,
+                maxTravel: size.disc * 0.1,
+                openTop: !fitTop && opening,
+            });
+        }
+        const clear = visibleIntersection(visible, arena, config) <= maxIntersection;
+        if (!clear) {
+            // Keep the last clear frame when the contact solver needs more time.
+            const ratio = Math.max(1, size.disc / (drawnDiameter ?? size.disc));
+            visible = Object.fromEntries(Object.entries(drawn).map(([id, pose]) => [
+                id, { ...pose, x: pose.x * ratio, y: pose.y * ratio },
+            ]));
+        }
+        drawn = visible;
+        drawnDiameter = size.disc;
         for (const [id, element] of pieces) {
-            const pose = positions[id];
+            const pose = visible[id];
             element.hidden = !pose;
             if (!pose) continue;
             const shape = geometry(id, size.disc, config);
-            const { x, y, angle } = fitPose(id, pose, size, config, fitTop);
+            const { x, y, angle } = pose;
             element.style.setProperty('--width', `${shape.width}px`);
             element.style.setProperty('--height', `${shape.height}px`);
             element.style.setProperty('--x', `${x}px`);
@@ -55,14 +96,11 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             element.style.setProperty('--angle', `${angle}rad`);
         }
         if (playground) {
-            const inset = live?.simulation.wallInset ?? collisionOverlap(size, config) * size.disc / 2;
             const width = live?.simulation.width ?? size.width;
-            const collisionDiameter = live?.simulation.collisionDiameter ?? size.disc * (1 + collisionClearance) - 2 * inset;
-            const collisionInset = (1 - collisionDiameter / size.disc) * 50;
-            scene.style.setProperty('--arena-width', `${width - 2 * inset}px`);
-            scene.style.setProperty('--floor-offset', `${inset}px`);
-            scene.style.setProperty('--collision-inset', `${collisionInset}%`);
+            scene.style.setProperty('--arena-width', `${width}px`);
+            scene.style.setProperty('--collision-inset', `${-collisionClearance * 50}%`);
         }
+        return clear;
     }
 
     function stop() {
@@ -78,7 +116,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         opening = false;
         scene.dataset.motion = 'settled';
         poses = positions;
-        draw(poses, { fitTop: true });
+        return draw(poses, { fitTop: true });
     }
 
     function startFrame(callback) {
@@ -111,6 +149,15 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         startFrame(play);
     }
 
+    function fitLanding(discOrder) {
+        let landing = fallbackPose(size, config, discOrder);
+        while (visibleIntersection(landing, size, config) > maxIntersection) {
+            dropSize();
+            landing = fallbackPose(size, config, discOrder);
+        }
+        return landing;
+    }
+
     function initialDrop() {
         stop();
         opening = true;
@@ -128,7 +175,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
                 startFrame(attempt);
             } else {
                 const discOrder = candidate.order.filter((id) => decorativeDiscs.includes(id));
-                const landing = fallbackPose(size, config, discOrder);
+                const landing = fitLanding(discOrder);
                 fall(planDrop(size, config, random, { landing, order: candidate.order }));
             }
         }
@@ -136,11 +183,12 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     }
 
     function settleWithoutMotion() {
-        settle(!opening && pieceIds.every((id) => poses[id]) ? poses : fallbackPose(size, config));
+        if (!opening && pieceIds.every((id) => poses[id]) && settle(poses)) return;
+        settle(fitLanding());
     }
 
     function relayout(oldSize) {
-        const from = poses;
+        const from = opening ? poses : drawn;
         scene.dataset.motion = opening ? 'falling' : 'resizing';
         if (live) {
             live.simulation.resize(size);
@@ -184,16 +232,24 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             poses = Object.fromEntries(Object.entries(latest).map(([id, pose]) => {
                 const targetPose = interpolate(previous[id] ?? pose, pose, fraction);
                 const displayed = poses[id] ?? targetPose;
-                const distance = Math.hypot(targetPose.x - displayed.x, targetPose.y - displayed.y);
-                // Large contact corrections start on this frame and spread over a few frames.
+                const dy = targetPose.y - displayed.y;
+                const distance = Math.hypot(targetPose.x - displayed.x, dy > 0 ? dy * 0.6 : dy);
+                // Give downward falls more room than lateral contact corrections.
                 if (opening || distance <= travel) return [id, targetPose];
                 caughtUp = false;
                 return [id, interpolate(displayed, targetPose, travel / distance)];
             }));
-            draw(poses);
-            if (live.finished && caughtUp) {
+            const finished = live.finished && caughtUp;
+            const clear = draw(poses, { fitTop: finished });
+            if (finished && clear) {
                 settle(latest);
                 return;
+            }
+            if (finished) {
+                dropSize();
+                simulation.resize(size);
+                live.frames = 0;
+                live.finished = false;
             }
             startFrame(tick);
         }
@@ -217,8 +273,9 @@ export function mountHomeScene(scene, { playground = false } = {}) {
 
     function replay({ regenerate = false } = {}) {
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
+        sizeLimit = undefined;
         size = measure();
-        if (reduceMotion.matches) settle(fallbackPose(size, config));
+        if (reduceMotion.matches) settle(fitLanding());
         else initialDrop();
     }
 

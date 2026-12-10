@@ -10,19 +10,18 @@ export const pieces = {
 export const pieceIds = Object.keys(pieces);
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
-export const collisionClearance = 0.02;
+export const collisionClearance = 0.012;
 
 export const defaults = {
     disc: 355,
     linkRatio: 0.75,
     ellipseRatio: 574.059 / 354.577,
     ellipseAspect: 354.566 / 574.059,
-    overlap: 0,
-    gravity: 1050,
-    bounce: 0.30,
+    gravity: 2200,
+    bounce: 0.03,
     friction: 0.20,
     staticFriction: 0.30,
-    air: 0.018,
+    air: 0.009,
     spinDamping: 0.19,
     contactTime: 50,
     linkMass: 0.67,
@@ -40,38 +39,38 @@ export const defaults = {
 };
 
 export function sceneSize(width, height, config = defaults) {
-    // The Figma examples specify two jumps. Continue with 20% steps below them.
-    let scale = width > 840 ? 1 : width > 587 ? 295 / 355 : 235 / 355;
-    if (width <= 470) scale *= 0.8;
-    if (width <= 400) {
-        scale *= 0.8 ** (1 + Math.floor(Math.log(400 / width) / Math.log(1.25)));
-    } else if (width >= 1680) {
-        scale *= 1.2 ** (1 + Math.floor(Math.log(width / 1680) / Math.log(1.2)));
-    }
-
-    // Short viewports shrink every width tier, preserving the size changes
-    // and leaving enough height for the discs to stack.
-    const heightScale = height / (2.4 * config.disc);
-    const heightTier = heightScale >= 1
+    const heightScale = height / (2.65 * config.disc);
+    const maxScale = heightScale >= 1
         ? 1.2 ** Math.floor(Math.log(heightScale) / Math.log(1.2))
         : heightScale;
-    const tier = Math.min(scale * Math.min(1, heightScale), heightTier);
-    const disc = Math.min(config.disc * tier, width * 0.95 / config.ellipseRatio);
+    const diameter = (scale) => config.disc * Math.min(scale * Math.min(1, heightScale), maxScale);
+    const footprint = (3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect) /
+        (3 + 3 * defaults.linkRatio ** 2 + defaults.ellipseRatio ** 2 * defaults.ellipseAspect);
+    // Also leave enough area for full-size contact outlines at the available height.
+    const needsRoom = (scale, threshold, span, area) => {
+        const size = diameter(scale);
+        const minimum = Math.max(threshold, size * span, size ** 2 / height * area * footprint);
+        return width <= minimum;
+    };
 
-    return { width, height, disc };
-}
+    let scale = 1;
+    if (needsRoom(scale, 922, 2.58, 7)) {
+        scale = 308 / 355;
+        if (needsRoom(scale, 661, 2.14, 6.55)) {
+            scale = 262 / 355;
+            let threshold = 550;
+            while (needsRoom(scale, threshold, 2.12, 6.55)) {
+                scale *= 0.85;
+                threshold *= 0.85;
+            }
+        }
+    } else if (width >= 1680) {
+        scale = 1.2 ** (1 + Math.floor(Math.log(width / 1680) / Math.log(1.2)));
+    }
+    const disc = Math.min(diameter(scale), width / (config.ellipseRatio * (1 + collisionClearance)));
 
-export function collisionOverlap({ width, height, disc }, config = defaults) {
-    const footprint = Math.PI / 4 * (
-        3 + 3 * config.linkRatio ** 2 + config.ellipseRatio ** 2 * config.ellipseAspect
-    ) * disc ** 2;
-    // Full outlines stay in contact until the available width or area gets tight.
-    const density = footprint / (width * height);
-    const verticalRoom = Math.min(1, Math.max(0, (height / disc - 2.2) / 1.2));
-    const comfortableWidth = (width > 840 ? 2.9 : width > 587 ? 2.64 : 2.4) - 0.1 * verticalRoom;
-    const widthPressure = 0.9 * (1 - width / (disc * comfortableWidth));
-    const areaPressure = 1 - Math.sqrt(0.69 / density);
-    return Math.min(0.31, Math.max(config.overlap, widthPressure, areaPressure));
+    const nextRatio = scale === 1 ? 308 / 355 : scale === 308 / 355 ? 262 / 308 : 0.85;
+    return { width, height, disc, nextDisc: disc * nextRatio };
 }
 
 export function geometry(id, disc, config = defaults) {

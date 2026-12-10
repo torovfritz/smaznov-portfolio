@@ -149,7 +149,7 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .home-scene.show-bounds::before {
   content: "";
   position: absolute;
-  inset: 0 auto var(--floor-offset) 50%;
+  inset: 0 auto 0 50%;
   border: 2px dashed #0083cf;
   border-top: 0;
   width: var(--arena-width);

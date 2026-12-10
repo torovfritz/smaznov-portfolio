@@ -5,12 +5,11 @@ const groups = {
         ['width', 'Scene width (px)', 160, 4000, 1],
         ['disc', 'Black diameter (px)', 70, 600, 1],
         ['linkRatio', 'Green diameter ratio', 0.45, 0.9, 0.01],
-        ['overlap', 'Minimum overlap', 0, 0.18, 0.01],
         ['ellipseRatio', 'Worldwide width ratio', 1, 2.3, 0.01],
         ['ellipseAspect', 'Worldwide height ratio', 0.35, 1, 0.01],
     ],
     Mechanics: [
-        ['gravity', 'Gravity (px/s²)', 300, 2400, 10],
+        ['gravity', 'Gravity (px/s²)', 300, 3500, 10],
         ['bounce', 'Restitution', 0, 0.9, 0.01],
         ['friction', 'Dynamic friction', 0, 1, 0.01],
         ['staticFriction', 'Static friction', 0, 1, 0.01],

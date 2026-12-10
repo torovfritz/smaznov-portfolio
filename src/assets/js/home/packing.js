@@ -1,4 +1,4 @@
-import { collisionClearance, collisionOverlap, geometry, pieceIds } from './config.js';
+import { collisionClearance, geometry, pieceIds } from './config.js';
 
 const axes = Array.from({ length: 32 }, (_, index) => {
     const angle = index * Math.PI / 32;
@@ -104,7 +104,7 @@ function trySeating(pieces, size) {
 }
 
 function packingPieces(poses, disc, config, scale) {
-    return pieceIds.map((id) => {
+    return pieceIds.filter((id) => poses[id]).map((id) => {
         const shape = geometry(id, disc, config);
         const pose = poses[id];
         const outline = axes.map(({ angle }) => {
@@ -121,23 +121,38 @@ function packingPieces(poses, disc, config, scale) {
     });
 }
 
-// Resolve small remaining intersections by shape, preserving the current arrangement.
-export function separateVisibleContacts(poses, size, config) {
+function deepestContact(pieces) {
+    let deepest = 0;
+    for (const [index, a] of pieces.entries()) {
+        for (let other = index + 1; other < pieces.length; other++) {
+            deepest = Math.max(deepest, contact(a, pieces[other])?.depth ?? 0);
+        }
+    }
+    return deepest;
+}
+
+export function visibleIntersection(poses, size, config) {
+    return deepestContact(packingPieces(poses, size.disc, config, 1));
+}
+
+// Project contact corrections along their normals, without assigning positions to links.
+export function separateVisibleContacts(poses, size, config, { passes = 3, maxTravel = 1.5, openTop = false } = {}) {
     const { width, height, disc } = size;
     const pieces = packingPieces(poses, disc, config, 1.002);
-    for (let iteration = 0; iteration < 3; iteration++) {
+    for (let iteration = 0; iteration < passes; iteration++) {
         let separated = false;
         for (const [index, a] of pieces.entries()) {
             for (let other = index + 1; other < pieces.length; other++) {
                 const b = pieces[other];
                 const overlap = contact(a, b);
                 if (!overlap || overlap.depth < 0.1) continue;
-                const travel = Math.min(1.5, overlap.depth / 2);
+                const travel = Math.min(maxTravel, overlap.depth / 2);
                 for (const [piece, direction] of [[a, -1], [b, 1]]) {
                     const { pose, edgeX, edgeY } = piece;
                     const wall = width / 2 - edgeX;
+                    const top = openTop ? -Infinity : -height + edgeY;
                     pose.x = clamp(pose.x + direction * travel * overlap.x, -wall, wall);
-                    pose.y = clamp(pose.y + direction * travel * overlap.y, -height + edgeY, -edgeY);
+                    pose.y = clamp(pose.y + direction * travel * overlap.y, top, -edgeY);
                 }
                 separated = true;
             }
@@ -150,7 +165,7 @@ export function separateVisibleContacts(poses, size, config) {
 // Arrange the reserve opening within the same contact sizes as the live simulation.
 export function packOpening(poses, size, config) {
     const { width, height, disc } = size;
-    const scale = 1 + collisionClearance - collisionOverlap(size, config);
+    const scale = 1 + collisionClearance;
     const pieces = packingPieces(poses, disc, config, scale).map((piece) => ({
         ...piece,
         moveX: piece.id === 'worldwide' ? 0 : 1,
