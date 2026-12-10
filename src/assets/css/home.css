@@ -61,6 +61,28 @@
   container-type: size;
 }
 
+.home-tilt {
+  position: absolute;
+  z-index: 4;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: calc(100% - 24px);
+}
+.home-tilt button,
+.home-tilt [role="status"]:not(:empty) {
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #f8f7f4;
+  color: #191915;
+  font: inherit;
+  font-size: 0.875rem;
+}
+.home-tilt button { min-height: 36px; cursor: pointer; }
+.home-tilt button[aria-pressed="true"] { background: #191915; color: #fff; }
+.home-tilt button:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.home-tilt [role="status"]:not(:empty) { display: inline-block; margin-block-start: 4px; }
+
 .home-piece {
   --disc: min(25cqw, 40cqh, 355px);
   --width: var(--disc);

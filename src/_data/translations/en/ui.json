@@ -4,7 +4,9 @@
     "brand": "smaznov./product designer",
     "work": "Work",
     "education": "Education",
-    "resume": "Résumé"
+    "resume": "Résumé",
+    "tilt": "Tilt",
+    "tiltUnavailable": "Motion sensors unavailable"
   },
   "pages": {
     "main": {
