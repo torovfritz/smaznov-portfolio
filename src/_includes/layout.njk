@@ -1,6 +1,6 @@
 {% set copy = translations[locale.lang] %}
 {% set pageText = copy.ui.pages[pageKey] %}
-{% set sectionLabel = copy.ui.home.role if pageKey == 'main' else '/' + copy.ui.home['work' if pageKey == 'cases' else pageKey] %}
+{% set sectionLabel = '' if pageKey == 'main' else '/' + copy.ui.home['work' if pageKey == 'cases' else pageKey] %}
 {% set pageLabel = copy.ui.home.brand + sectionLabel %}
 <!doctype html>
 <html lang="{{ locale.lang }}">

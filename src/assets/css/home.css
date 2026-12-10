@@ -122,17 +122,8 @@
 .home-piece--avatar {
   --x: 9cqw;
   --y: calc(-1.28 * var(--disc));
-  --angle: -9deg;
-  --art-width: 122.6%;
-  --art-angle: -15deg;
-  /* Split the source portrait from the lettering along the black space between them. */
-  --portrait-cutout-start: 34% 30%;
-  --portrait-cutout: var(--portrait-cutout-start), 40% 24%, 48% 22%, 54% 23.4%, 60% 24.2%, 67% 26%,
-    72% 33%, 72% 56%, 71% 64%, 67% 71%, 62.5% 75%, 50% 76.5%, 36% 76%, 33% 74%,
-    29.5% 68%, 25.5% 63%, 28% 59%, 33% 57%, 35% 48%;
-  isolation: isolate;
   overflow: clip;
-  background: #000;
+  background: var(--color-black);
 }
 .home-piece--worldwide {
   --x: 29cqw;
@@ -174,12 +165,21 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 .home-piece--worldwide { --art-angle: 45deg; }
 
 .home-piece__portrait {
-  --image-angle: calc(var(--art-angle) - var(--angle));
-  clip-path: polygon(var(--portrait-cutout));
+  --art-width: 77.35%;
+  --image-angle: calc(0deg - var(--angle, 0deg));
 }
-.home-piece__portrait-ring {
-  clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--portrait-cutout), var(--portrait-cutout-start));
-  mix-blend-mode: screen;
+/* Position the individual Figma exports in the original 333.54 px circle. */
+.home-piece img.home-piece__portrait-title {
+  --art-width: 84.25%;
+  top: 7.88%;
+  left: 7.95%;
+  transform: none;
+}
+.home-piece img.home-piece__portrait-availability {
+  --art-width: 80.05%;
+  top: 61.43%;
+  left: 10.15%;
+  transform: none;
 }
 
 #main-content .home-piece img { opacity: 1; transition: none; }
