@@ -143,8 +143,8 @@ export function separateVisibleContacts(poses, size, config, { passes = 3, maxTr
 }
 
 // A reserve placement follows the incoming positions. All pieces use the same rules.
-export function packNearby(poses, size, config) {
-    const pieces = packingPieces(poses, size.disc, config, 1);
+export function packNearby(poses, size, config, clearance = 1) {
+    const pieces = packingPieces(poses, size.disc, config, clearance);
     const byHeight = [...pieces].sort((a, b) => b.pose.y - a.pose.y);
     const byWidth = [...pieces].sort((a, b) => b.edgeX - a.edgeX);
     for (const order of [byHeight, byWidth, [...byHeight].reverse()]) {

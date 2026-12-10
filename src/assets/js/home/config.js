@@ -7,8 +7,7 @@ export const pieces = {
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
 };
-// Temporarily omit Worldwide to isolate its effect on the drop.
-export const pieceIds = Object.keys(pieces).filter((id) => id !== 'worldwide');
+export const pieceIds = Object.keys(pieces);
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
 
@@ -16,16 +15,13 @@ export const defaults = {
     linkRatio: 0.75,
     ellipseRatio: 574.059 / 354.577,
     ellipseAspect: 354.566 / 574.059,
-    gravity: 2200,
+    gravity: 2900,
     bounce: 0.03,
     friction: 0.20,
     staticFriction: 0.30,
-    air: 0.009,
-    spinDamping: 0.19,
-    contactTime: 50,
+    air: 0.003,
     linkMass: 0.67,
     ellipseMass: 2.86,
-    spawnDelay: 140,
     spawnJitter: 0.045,
     spin: 0,
     ellipseAngle: -45,

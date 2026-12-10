@@ -1,11 +1,13 @@
 import Matter from 'matter-js';
 import { decorativeDiscs, defaults, geometry, pieceIds, pieces, step } from './config.js';
+import { packNearby } from './packing.js';
 
-const { Bodies, Body, Composite, Engine, Events, Sleeping } = Matter;
+const { Bodies, Body, Composite, Engine, Query, Sleeping } = Matter;
 const wallThickness = 120;
 const radians = Math.PI / 180;
 const substeps = 3;
 const ellipseVertices = 64;
+const coverRadius = 1 / Math.cos(Math.PI / ellipseVertices);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function radii(shape, angle) {
@@ -23,17 +25,10 @@ function spawnOrder(random) {
         const other = Math.floor(random() * (index + 1));
         [discs[index], discs[other]] = [discs[other], discs[index]];
     }
-    return ['education', 'worldwide', ...discs, 'work', 'resume'].filter((id) => pieceIds.includes(id));
+    return ['education', 'worldwide', ...discs, 'work', 'resume'];
 }
 
-function collisionSpeed(pair) {
-    const { normal, bodyA, bodyB } = pair.collision;
-    const relativeX = bodyA.velocity.x - bodyB.velocity.x;
-    const relativeY = bodyA.velocity.y - bodyB.velocity.y;
-    return Math.abs(relativeX * normal.x + relativeY * normal.y);
-}
-
-export function createSimulation(size, config = defaults, { random = Math.random, order, elapsed = 0 } = {}) {
+export function createSimulation(size, config = defaults, { random = Math.random } = {}) {
     const engine = Engine.create({ enableSleeping: true, positionIterations: 12, velocityIterations: 6 });
     engine.gravity.y = config.gravity / 1000;
     const wall = { isStatic: true, friction: config.friction };
@@ -46,16 +41,14 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     const bodies = {};
     let { disc } = size;
-    let time = elapsed;
     let stillTime = 0;
     let target = size;
-    const bornInOrder = order ?? spawnOrder(random);
+    const bornInOrder = spawnOrder(random);
     const launchLanes = bornInOrder.map((_, index) => -0.83 + index * 1.66 / (bornInOrder.length - 1));
     for (let index = launchLanes.length - 1; index > 0; index--) {
         const other = Math.floor(random() * (index + 1));
         [launchLanes[index], launchLanes[other]] = [launchLanes[other], launchLanes[index]];
     }
-    const contacts = new Map();
 
     function moveWalls() {
         const leftX = -target.width / 2 - wallThickness / 2;
@@ -79,9 +72,8 @@ export function createSimulation(size, config = defaults, { random = Math.random
         disc = diameter;
     }
 
-    function add(id, pose) {
+    function createBody(id, pose) {
         const shape = geometry(id, disc, config);
-        const coverRadius = 1 / Math.cos(Math.PI / ellipseVertices);
         const { x, y, angle, vx = 0, vy = 0, spin = 0 } = pose;
         const options = {
             label: id,
@@ -109,7 +101,11 @@ export function createSimulation(size, config = defaults, { random = Math.random
         Body.setAngle(body, angle);
         Body.setVelocity(body, { x: vx, y: vy });
         Body.setAngularVelocity(body, spin);
-        bodies[id] = body;
+        return body;
+    }
+
+    function add(body) {
+        bodies[body.label] = body;
         Composite.add(engine.world, body);
     }
 
@@ -129,62 +125,52 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function restore(poses) {
-        for (const [id, pose] of Object.entries(poses)) add(id, pose);
+        for (const [id, pose] of Object.entries(poses)) add(createBody(id, pose));
     }
 
-    function spawn(id, index) {
+    function launchPose(id, index) {
         const shape = geometry(id, disc, config);
         const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
         const angle = (originAngle + (random() * 2 - 1) * 15) * radians;
         const bounds = radii(shape, angle);
-        const edge = Math.max(0, target.width / 2 - bounds.x);
+        const edge = Math.max(0, target.width / 2 - bounds.x * coverRadius);
         const lane = launchLanes[index];
         const jitter = (random() * 2 - 1) * target.width * config.spawnJitter;
-        add(id, {
+        return {
             x: clamp(lane * edge + jitter, -edge, edge),
-            y: -target.height - bounds.y - 4,
+            y: -bounds.y,
             angle,
             spin: (random() * 2 - 1) * config.spin / 60,
-        });
+        };
     }
 
-    function touch(event) {
-        for (const pair of event.pairs) {
-            const speed = collisionSpeed(pair);
-            pair.restitution = config.bounce * clamp((speed - 1) / 6, 0, 1);
-            if (speed < 1.35) {
-                if (!contacts.has(pair.id)) contacts.set(pair.id, time);
-                if (time - contacts.get(pair.id) >= config.contactTime) {
-                    const damping = (1 - config.spinDamping) ** (1 / substeps);
-                    for (const body of [pair.bodyA, pair.bodyB]) {
-                        if (!body.isStatic && !body.isSleeping) {
-                            Body.setAngularVelocity(body, body.angularVelocity * damping);
-                        }
-                    }
-                }
-            } else {
-                contacts.delete(pair.id);
+    function releasePieces() {
+        const preferred = Object.fromEntries(bornInOrder.map((id, index) => [id, launchPose(id, index)]));
+        const height = bornInOrder.reduce((sum, id) => sum + geometry(id, disc, config).width, 0) * 2;
+        const staged = packNearby(preferred, { width: target.width / coverRadius, height, disc }, config, 1.005);
+        // Begin partway through the offscreen fall so the group enters in quick succession.
+        const vy = Math.sqrt(config.gravity * target.height) * step / 1000;
+        const launchEdge = -target.height - vy - 4;
+        // Check the actual collision shapes while staging, before the first physics step.
+        for (const id of bornInOrder) {
+            const pose = staged?.[id] ?? preferred[id];
+            const body = createBody(id, { ...pose, y: pose.y + launchEdge, vy, spin: preferred[id].spin });
+            const others = Object.values(bodies);
+            if (Query.collides(body, others).length) {
+                const top = Math.min(...others.map((other) => other.bounds.min.y));
+                Body.setPosition(body, { x: pose.x, y: body.position.y + top - body.bounds.max.y - 1 });
             }
+            add(body);
         }
     }
 
-    Events.on(engine, 'collisionStart collisionActive', touch);
-    Events.on(engine, 'collisionEnd', ({ pairs }) => {
-        for (const pair of pairs) contacts.delete(pair.id);
-    });
-
     function advance({ spawnPieces = false } = {}) {
-        time += step;
         if (resized && !spawnPieces && !ceiling) {
             ceiling = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
             Composite.add(engine.world, ceiling);
         }
         moveWalls();
-        if (spawnPieces) {
-            bornInOrder.forEach((id, index) => {
-                if (!bodies[id] && time >= index * config.spawnDelay) spawn(id, index);
-            });
-        }
+        if (spawnPieces && !Object.keys(bodies).length) releasePieces();
 
         const values = Object.values(bodies);
         const before = values.map(({ position }) => ({ ...position }));
@@ -220,7 +206,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
         advance, resize, restore, snapshot,
         order: bornInOrder,
         dispose() {
-            Events.off(engine);
             Composite.clear(engine.world, false);
             Engine.clear(engine);
         },

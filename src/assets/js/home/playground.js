@@ -13,13 +13,10 @@ const groups = {
         ['friction', 'Dynamic friction', 0, 1, 0.01],
         ['staticFriction', 'Static friction', 0, 1, 0.01],
         ['air', 'Air resistance', 0, 0.15, 0.001],
-        ['spinDamping', 'Contact spin damping', 0, 0.9, 0.01],
-        ['contactTime', 'Stable contact (ms)', 0, 500, 10],
         ['linkMass', 'Green disc mass', 0.2, 2, 0.01],
         ['ellipseMass', 'Worldwide mass', 1, 6, 0.01],
     ],
     Entrance: [
-        ['spawnDelay', 'Spawn interval (ms)', 50, 350, 10],
         ['spawnJitter', 'Horizontal variation', 0, 0.15, 0.005],
         ['spin', 'Initial spin (rad/s)', 0, 2, 0.05],
         ['ellipseAngle', 'Worldwide angle (°)', -90, 0, 1],
