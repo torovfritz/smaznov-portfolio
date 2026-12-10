@@ -1,6 +1,8 @@
+const surpriseSymbols = ['⚽️', '🏀', '⚾️', '🎾', '🎱'];
+
 export const surprisePieces = Array.from({ length: 20 }, (_, index) => ({
     id: `emoji-${index + 1}`,
-    symbol: index % 2 === 0 ? '💩' : '💀',
+    symbol: surpriseSymbols[index % surpriseSymbols.length],
 }));
 export const surprisePieceIds = surprisePieces.map(({ id }) => id);
 
