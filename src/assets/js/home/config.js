@@ -13,7 +13,10 @@ export const pieces = {
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
     ...Object.fromEntries(surprisePieceIds.map((id, index) => [id, {
-        group: 'disc', angle: index % 2 === 0 ? -12 : 12,
+        group: 'disc',
+        angle: index % 2 === 0 ? -12 : 12,
+        // Spread the sizes across the drop instead of staging them smallest to largest.
+        sizeScale: 0.65 + 0.7 * ((index * 7) % surprisePieceIds.length) / (surprisePieceIds.length - 1),
     }])),
 };
 export const pieceIds = Object.keys(pieces).filter((id) => !surprisePieceIds.includes(id));
@@ -69,7 +72,7 @@ export function sceneSize(width, height, config = defaults, ids = pieceIds) {
 }
 
 export function geometry(id, disc, config = defaults) {
-    const { group, angle } = pieces[id];
+    const { group, angle, sizeScale = 1 } = pieces[id];
     if (group === 'ellipse') {
         return {
             width: disc * config.ellipseRatio,
@@ -78,7 +81,7 @@ export function geometry(id, disc, config = defaults) {
             mass: config.ellipseMass,
         };
     }
-    const diameter = group === 'link' ? disc * config.linkRatio : disc;
+    const diameter = disc * (group === 'link' ? config.linkRatio : sizeScale);
     return {
         width: diameter,
         height: diameter,
