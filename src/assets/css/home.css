@@ -56,14 +56,11 @@
   .home-header .home-header__brand { gap: 6px; }
   .home-header__brand-label > span { display: block; }
   .home-header__desktop-menu { display: none; }
-  .home-header__mobile-menu { display: block; position: relative; }
+  .home-header__mobile-menu { display: block; }
   .home-header__mobile-menu summary { min-height: 24px; list-style: none; cursor: pointer; }
   .home-header__mobile-menu summary::-webkit-details-marker { display: none; }
   .home-header__mobile-menu summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .home-header__mobile-menu:not([open]) summary > :last-child,
-  .home-header__mobile-menu[open] summary > :first-child { display: none; }
-  .home-header__mobile-menu[open] { padding-block-end: 1.5rem; }
-  .home-header__mobile-menu[open] summary { position: absolute; inset: auto 0 0 auto; font-size: 0.875rem; }
+  .home-header__mobile-menu[open] summary { display: none; }
 }
 
 .site-layout__content[data-page-key="main"] {

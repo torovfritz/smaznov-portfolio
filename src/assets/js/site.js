@@ -152,6 +152,9 @@ const homeMenu = document.querySelector('[data-home-menu]');
 if (homeMenu) {
     document.addEventListener('click', (event) => {
         if (homeMenu.open && !homeMenu.contains(event.target)) homeMenu.open = false;
+    }, true);
+    homeMenu.addEventListener('toggle', () => {
+        if (homeMenu.open) homeMenu.querySelector('a').focus();
     });
     homeMenu.addEventListener('keydown', (event) => {
         if (event.key !== 'Escape' || !homeMenu.open) return;
