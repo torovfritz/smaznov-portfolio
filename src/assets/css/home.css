@@ -1,3 +1,5 @@
+html:has([data-home-scene]) { --color-background: var(--color-home-background); }
+
 @media screen {
   html:has([data-home-scene]) { overflow: clip; overscroll-behavior: none; }
 }

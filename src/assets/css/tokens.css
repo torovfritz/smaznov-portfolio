@@ -31,6 +31,7 @@
 
   /* Semantic application */
   --color-background: #f8f7f4;
+  --color-home-background: #d4ecd4;
   --color-accent: #3cc673;
   --color-surface: var(--color-white);
   --color-border: #e2e0da;
