@@ -5,6 +5,7 @@ const storageKey = 'portfolio.homeComposition';
 const version = 1;
 const maxAttempts = 8;
 const maxLiveFrames = 270;
+const maxResizeTravel = 14;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function readScene() {
@@ -179,6 +180,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         if (live) {
             live.simulation.resize(size);
             live.frames = 0;
+            live.finished = false;
             draw(poses);
             return;
         }
@@ -191,29 +193,40 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         ]));
         simulation.restore(current);
         simulation.resize(size);
-        live = { simulation, frames: 0 };
+        live = { simulation, frames: 0, finished: false };
         let last;
-        let accumulated = 0;
+        let accumulated = step;
         let previous = current;
         let latest = current;
 
         function tick(now) {
-            accumulated += Math.min(50, now - (last ?? now)) * debug.speed;
+            const elapsed = Math.min(50, last === undefined ? step : now - last) * debug.speed;
+            accumulated += elapsed;
             last = now;
-            let quiet = false;
-            while (accumulated >= step) {
+            while (!live.finished && accumulated >= step) {
                 previous = latest;
-                quiet = simulation.advance({ spawnPieces: opening });
+                const quiet = simulation.advance({ spawnPieces: opening });
                 latest = simulation.snapshot();
                 live.frames++;
                 accumulated -= step;
-                if (quiet) break;
+                live.finished = quiet || (live.frames >= maxLiveFrames && simulation.width === size.width);
             }
-            poses = Object.fromEntries(Object.entries(latest).map(([id, pose]) => [
-                id, interpolate(previous[id] ?? pose, pose, Math.min(1, accumulated / step)),
-            ]));
+            if (live.finished) accumulated = 0;
+
+            const fraction = live.finished ? 1 : Math.min(1, accumulated / step);
+            const travel = maxResizeTravel * elapsed / step;
+            let caughtUp = true;
+            poses = Object.fromEntries(Object.entries(latest).map(([id, pose]) => {
+                const targetPose = interpolate(previous[id] ?? pose, pose, fraction);
+                const displayed = poses[id] ?? targetPose;
+                const distance = Math.hypot(targetPose.x - displayed.x, targetPose.y - displayed.y);
+                // Large contact corrections start on this frame and spread over a few frames.
+                if (opening || distance <= travel) return [id, targetPose];
+                caughtUp = false;
+                return [id, interpolate(displayed, targetPose, travel / distance)];
+            }));
             draw(poses);
-            if (quiet || (live.frames >= maxLiveFrames && simulation.width === size.width)) {
+            if (live.finished && caughtUp) {
                 settle(latest);
                 return;
             }

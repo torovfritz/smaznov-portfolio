@@ -29,7 +29,7 @@ const groups = {
         ['avatarAngle', 'Portrait tilt (°)', 0, 30, 1],
         ['ellipseAngle', 'Worldwide angle (°)', -90, 0, 1],
         ['ellipseTilt', 'Worldwide tilt (°)', 0, 30, 1],
-        ['wallSpeed', 'Wall speed (px/s)', 120, 4000, 10],
+        ['wallSpeed', 'Inward wall speed (px/s)', 120, 4000, 10],
     ],
 };
 

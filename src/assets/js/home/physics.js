@@ -52,6 +52,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
     let target = size;
     let retargeted = false;
     let damped = false;
+    let widening = false;
     const bornInOrder = order ?? spawnOrder(random);
     const contacts = new Map();
 
@@ -67,7 +68,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     function adjustCollisionSizes() {
         const desiredDiameter = disc - 2 * targetInset;
-        const maxChange = Math.max(0.5, disc * 0.007);
+        const maxChange = Math.max(0.5, disc * (widening ? 0.016 : 0.007));
         const next = approach(collisionDiameter, desiredDiameter, maxChange);
         if (next !== collisionDiameter) {
             const ratio = next / collisionDiameter;
@@ -82,7 +83,8 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function tuneResizeMotion(body) {
-        body.frictionAir = damped ? Math.max(config.air, 0.16) : config.air;
+        const resizeAir = widening ? 0.065 : 0.16;
+        body.frictionAir = damped ? Math.max(config.air, resizeAir) : config.air;
         body.restitution = damped ? 0 : config.bounce;
     }
 
@@ -216,15 +218,11 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     function advance({ spawnPieces = false } = {}) {
         time += step;
-        const nextDamped = retargeted && !spawnPieces;
-        if (nextDamped !== damped) {
-            damped = nextDamped;
-            engine.gravity.y = config.gravity / 1000 * (damped ? 0.72 : 1);
-            for (const body of Object.values(bodies)) tuneResizeMotion(body);
-        }
+        damped = retargeted && !spawnPieces;
+        engine.gravity.y = config.gravity / 1000 * (damped && !widening ? 0.72 : 1);
 
-        const wallTravel = Math.min(config.wallSpeed * step / 1000, Math.max(1.5, Math.abs(target.width - width) * 0.23));
-        width = approach(width, target.width, wallTravel);
+        // Only inward travel is limited, so the walls cannot step through the discs.
+        width = approach(width, target.width, config.wallSpeed * step / 1000);
         adjustCollisionSizes();
         moveWalls();
         if (spawnPieces) {
@@ -233,13 +231,17 @@ export function createSimulation(size, config = defaults, { random = Math.random
             });
         }
 
-        for (const [id, body] of Object.entries(bodies)) guide(body, id);
+        for (const [id, body] of Object.entries(bodies)) {
+            tuneResizeMotion(body);
+            guide(body, id);
+        }
         Engine.update(engine, step);
 
         const values = Object.values(bodies);
         if (damped) {
+            const speedLimit = widening ? 7 : 5;
             for (const body of values) {
-                if (body.speed > 5) Body.setSpeed(body, 5);
+                if (body.speed > speedLimit) Body.setSpeed(body, speedLimit);
                 if (body.angularSpeed > 0.022) Body.setAngularSpeed(body, 0.022);
             }
         }
@@ -251,13 +253,35 @@ export function createSimulation(size, config = defaults, { random = Math.random
         return stillTime >= 200;
     }
 
+    function openWalls(nextWidth) {
+        // Release the pressure at the edges without pushing the rest of the pile.
+        const wall = width / 2 - wallInset;
+        const released = Math.min(3, (nextWidth - width) * 0.04);
+        for (const body of Object.values(bodies)) {
+            if (body.bounds.max.y < -target.height) continue;
+            const direction = body.position.x < 0 ? -1 : 1;
+            const edge = direction < 0 ? -body.bounds.min.x : body.bounds.max.x;
+            const contact = clamp(1 - (wall - edge) / (collisionDiameter * 0.08), 0, 1);
+            const outwardSpeed = direction * body.velocity.x;
+            const releaseSpeed = released * contact;
+            if (releaseSpeed > 0 && outwardSpeed < releaseSpeed) {
+                Body.setVelocity(body, { x: direction * releaseSpeed, y: body.velocity.y });
+            }
+        }
+        width = nextWidth;
+        moveWalls();
+    }
+
     function resize(size) {
+        if (size.width !== target.width) widening = size.width > target.width;
+        for (const body of Object.values(bodies)) Sleeping.set(body, false);
+        if (size.width > width) openWalls(size.width);
+
         target = size;
         disc = size.disc;
         targetInset = disc * collisionOverlap(size, config) / 2;
         retargeted = true;
         stillTime = 0;
-        for (const body of Object.values(bodies)) Sleeping.set(body, false);
     }
 
     return {
