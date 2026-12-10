@@ -10,7 +10,7 @@ export const pieces = {
 export const pieceIds = Object.keys(pieces);
 export const decorativeDiscs = ['design', 'happy', 'avatar'];
 export const step = 1000 / 60;
-export const collisionClearance = 0.012;
+export const contactTolerance = 0.12;
 
 export const defaults = {
     disc: 355,
@@ -33,9 +33,6 @@ export const defaults = {
     discAngle: 32,
     avatarAngle: 9,
     ellipseAngle: -45,
-    ellipseTilt: 11,
-    wallSpeed: 780,
-    validate: true,
 };
 
 export function sceneSize(width, height, config = defaults) {
@@ -67,7 +64,7 @@ export function sceneSize(width, height, config = defaults) {
     } else if (width >= 1680) {
         scale = 1.2 ** (1 + Math.floor(Math.log(width / 1680) / Math.log(1.2)));
     }
-    const disc = Math.min(diameter(scale), width / (config.ellipseRatio * (1 + collisionClearance)));
+    const disc = Math.min(diameter(scale), width / config.ellipseRatio);
 
     const nextRatio = scale === 1 ? 308 / 355 : scale === 308 / 355 ? 262 / 308 : 0.85;
     return { width, height, disc, nextDisc: disc * nextRatio };
@@ -80,7 +77,7 @@ export function geometry(id, disc, config = defaults) {
             width: disc * config.ellipseRatio,
             height: disc * config.ellipseRatio * config.ellipseAspect,
             angle: config.ellipseAngle,
-            tilt: config.ellipseTilt,
+            tilt: Infinity,
             mass: config.ellipseMass,
         };
     }

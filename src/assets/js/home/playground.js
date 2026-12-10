@@ -27,8 +27,6 @@ const groups = {
         ['discAngle', 'Black tilt (°)', 0, 65, 1],
         ['avatarAngle', 'Portrait tilt (°)', 0, 30, 1],
         ['ellipseAngle', 'Worldwide angle (°)', -90, 0, 1],
-        ['ellipseTilt', 'Worldwide tilt (°)', 0, 30, 1],
-        ['wallSpeed', 'Inward wall speed (px/s)', 120, 4000, 10],
     ],
 };
 
@@ -49,7 +47,6 @@ export function mountPlayground(scene, composition) {
                 <label><input type="checkbox" name="bounds"> Scene boundaries</label>
                 <label><input type="checkbox" name="shapes"> Collision shapes</label>
                 <label><input type="checkbox" name="order"> Navigation order</label>
-                <label><input type="checkbox" name="validate" checked> Validate opening arrangement</label>
                 <label>Playback speed <input type="range" name="speed" min="0.15" max="1" step="0.05" value="1"></label>
             </fieldset>
         </form>`;
@@ -78,7 +75,6 @@ export function mountPlayground(scene, composition) {
         form.append(fieldset);
     }
     const width = form.elements.namedItem('width');
-    const validate = form.elements.namedItem('validate');
 
     function updateDebug() {
         const fields = form.elements;
@@ -95,7 +91,7 @@ export function mountPlayground(scene, composition) {
         const settings = Object.fromEntries(configInputs.map((input) => [
             input.name, Number.isFinite(input.valueAsNumber) ? input.valueAsNumber : defaults[input.name],
         ]));
-        composition.tune({ ...settings, validate: validate.checked });
+        composition.tune(settings);
     }
 
     form.addEventListener('submit', (event) => event.preventDefault());
@@ -104,7 +100,7 @@ export function mountPlayground(scene, composition) {
         else updateDebug();
     });
     form.addEventListener('change', (event) => {
-        if (event.target === validate || configInputs.includes(event.target)) tune();
+        if (configInputs.includes(event.target)) tune();
     });
     form.addEventListener('reset', (event) => {
         event.preventDefault();
