@@ -53,7 +53,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
     let retargeted = false;
     let damped = false;
     const bornInOrder = order ?? spawnOrder(random);
-    let outerDisc = bornInOrder[2];
     const contacts = new Map();
 
     function moveWalls() {
@@ -195,8 +194,9 @@ export function createSimulation(size, config = defaults, { random = Math.random
             body.torque -= body.inertia * clamp(relative * 0.0007, -0.00055, 0.00055);
         }
 
+        if (retargeted) return;
         const spread = clamp((width / disc - 3.2) / 0.8, 0, 1);
-        if (id === outerDisc) {
+        if (id === bornInOrder[2]) {
             const edge = -width / 2 + 0.54 * disc;
             const distance = Math.min(0, edge - body.position.x);
             body.force.x += body.mass * Math.max(distance * 0.0000028 * spread, -0.00035 * spread);
@@ -252,11 +252,6 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function resize(size) {
-        const discs = decorativeDiscs.filter((id) => bodies[id]);
-        outerDisc = discs.reduce((leftmost, id) => {
-            return bodies[id].position.x < bodies[leftmost].position.x ? id : leftmost;
-        }, discs[0]) ?? outerDisc;
-
         target = size;
         disc = size.disc;
         targetInset = disc * collisionOverlap(size, config) / 2;

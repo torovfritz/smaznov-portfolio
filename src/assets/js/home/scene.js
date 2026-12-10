@@ -1,5 +1,5 @@
 import { collisionOverlap, defaults, decorativeDiscs, geometry, pieceIds, sceneSize, step } from './config.js';
-import { createSimulation, fallbackPose, fitPose, planDrop, validPose } from './physics.js';
+import { createSimulation, fallbackPose, fitPose, planDrop } from './physics.js';
 
 const storageKey = 'portfolio.homeComposition';
 const version = 1;
@@ -14,7 +14,7 @@ function readScene() {
         const { size, poses } = stored;
         if (['width', 'height', 'disc'].some((key) => !Number.isFinite(size[key]) || size[key] <= 0)) return null;
         if (!pieceIds.every((id) => ['x', 'y', 'angle'].every((key) => Number.isFinite(poses[id]?.[key])))) return null;
-        return validPose(poses, size) ? stored : null;
+        return stored;
     } catch {
         return null;
     }
@@ -44,34 +44,6 @@ function interpolate(a, b, fraction) {
     };
 }
 
-function recoveryPose(positions, size, config) {
-    const safe = fallbackPose(size, config);
-    const fitted = Object.fromEntries(pieceIds.map((id) => [
-        id, positions[id] ? fitPose(id, positions[id], size, config, true) : safe[id],
-    ]));
-    const links = ['work', 'education', 'resume', 'worldwide'];
-    // Keep the decorative discs where the collisions left them when fixing
-    // the navigation is enough to recover the composition.
-    const adjusted = { ...fitted };
-    for (const id of links) adjusted[id] = safe[id];
-    if (validPose(adjusted, size, config)) {
-        const crowded = decorativeDiscs.some((id) => links.some((link) => {
-            const a = adjusted[id];
-            const b = adjusted[link];
-            return Math.hypot(a.x - b.x, a.y - b.y) < size.disc * 0.45;
-        }));
-        if (!crowded) return adjusted;
-    }
-
-    const remaining = [...decorativeDiscs];
-    const order = decorativeDiscs.map((slot) => {
-        const anchor = safe[slot];
-        const distances = remaining.map((id) => Math.hypot(fitted[id].x - anchor.x, fitted[id].y - anchor.y));
-        return remaining.splice(distances.indexOf(Math.min(...distances)), 1)[0];
-    });
-    return fallbackPose(size, config, order);
-}
-
 export function mountHomeScene(scene, { playground = false } = {}) {
     const elements = Object.fromEntries([...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]));
     const pieces = Object.entries(elements);
@@ -79,7 +51,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let seed = Math.floor(Math.random() * 4294967296);
     let size;
     let poses = {};
-    let accepted;
+    let hasSessionPose = false;
     let frame = 0;
     let live;
     let playback;
@@ -125,8 +97,9 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     }
 
     function remember(positions, dimensions) {
-        accepted = { poses: positions, size: dimensions };
-        if (!playground) saveScene(positions, dimensions);
+        if (playground) return;
+        saveScene(positions, dimensions);
+        hasSessionPose = true;
     }
 
     function settle(positions) {
@@ -135,7 +108,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         scene.dataset.motion = 'settled';
         poses = positions;
         draw(poses, { fitTop: true });
-        if (config.validate) remember(poses, size);
+        remember(poses, size);
     }
 
     function startFrame(callback) {
@@ -192,33 +165,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         startFrame(attempt);
     }
 
-    function recover() {
-        // Extreme resizes can leave a navigation disc on the wrong side of a pile.
-        // Settle into a readable arrangement without repeating the entrance.
-        const from = poses;
-        const to = recoveryPose(from, size, config);
-        let start;
-        function glide(now) {
-            start ??= now;
-            const progress = Math.min(1, (now - start) / 500);
-            if (progress === 1) {
-                settle(to);
-                return;
-            }
-            const ease = progress * progress * (3 - 2 * progress);
-            poses = Object.fromEntries(pieceIds.map((id) => [
-                id, interpolate(from[id] ?? to[id], to[id], ease),
-            ]));
-            draw(poses);
-            startFrame(glide);
-        }
-        stop();
-        startFrame(glide);
+    function settleWithoutMotion(positions = poses) {
+        settle(!opening && pieceIds.every((id) => positions[id]) ? positions : fallbackPose(size, config));
     }
 
     function relayout(oldSize, from = poses) {
         if (reduceMotion.matches) {
-            settle(fallbackPose(size, config));
+            settleWithoutMotion(from);
             return;
         }
 
@@ -260,9 +213,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
                 id, interpolate(previous[id] ?? pose, pose, Math.min(1, accumulated / step)),
             ]));
             draw(poses);
-            if (quiet || live.frames >= maxLiveFrames) {
-                if (!config.validate || validPose(latest, size, config)) settle(latest);
-                else recover();
+            if (quiet || (live.frames >= maxLiveFrames && simulation.width === size.width)) {
+                settle(latest);
                 return;
             }
             startFrame(tick);
@@ -276,19 +228,19 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         if (next.width === size.width && next.height === size.height && next.disc === size.disc) return;
         const previous = size;
         size = next;
-        if (reduceMotion.matches) settle(fallbackPose(size, config));
+        if (reduceMotion.matches) settleWithoutMotion();
         else if (opening && !Object.keys(poses).length) initialDrop();
         else relayout(previous);
     }
 
     function onMotionChange() {
-        if (reduceMotion.matches && ticking) settle(fallbackPose(size, config));
+        if (reduceMotion.matches && ticking) settleWithoutMotion();
     }
 
     size = measure();
     const stored = playground ? null : readScene();
     if (stored) {
-        accepted = stored;
+        hasSessionPose = true;
         poses = stored.poses;
         if (stored.size.width === size.width && stored.size.height === size.height && stored.size.disc === size.disc) {
             settle(poses);
@@ -306,7 +258,9 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     reduceMotion.addEventListener('change', onMotionChange);
 
     function persistOnExit() {
-        if (!accepted && !playground) remember(fallbackPose(size), size);
+        if (playground) return;
+        if (!opening && pieceIds.every((id) => poses[id])) remember(poses, size);
+        else if (!hasSessionPose) remember(fallbackPose(size), size);
     }
     window.addEventListener('pagehide', persistOnExit);
 

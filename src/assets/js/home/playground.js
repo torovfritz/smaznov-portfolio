@@ -50,7 +50,7 @@ export function mountPlayground(scene, composition) {
                 <label><input type="checkbox" name="bounds"> Scene boundaries</label>
                 <label><input type="checkbox" name="shapes"> Collision shapes</label>
                 <label><input type="checkbox" name="order"> Navigation order</label>
-                <label><input type="checkbox" name="validate" checked> Validate composition</label>
+                <label><input type="checkbox" name="validate" checked> Validate opening arrangement</label>
                 <label>Playback speed <input type="range" name="speed" min="0.15" max="1" step="0.05" value="1"></label>
             </fieldset>
         </form>`;
