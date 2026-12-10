@@ -1,10 +1,13 @@
 {
   "brandName": "Smaznov.",
   "home": {
-    "brand": "smaznov./product designer",
-    "work": "Work",
-    "education": "Education",
-    "resume": "Résumé",
+    "brand": "smaznov.",
+    "role": "/product designer",
+    "work": "work",
+    "education": "education",
+    "resume": "résumé",
+    "menu": "menu",
+    "closeMenu": "close",
     "tilt": "Tilt",
     "tiltUnavailable": "Motion sensors unavailable"
   },

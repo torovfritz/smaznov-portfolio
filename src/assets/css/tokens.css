@@ -32,6 +32,7 @@
 
   /* Semantic application */
   --color-background: var(--color-white);
+  --color-home-background: #f8f7f4;
   --color-text: var(--color-black);
   --color-text-secondary: var(--color-grey);
   --color-current-link: var(--color-grey);

@@ -1,13 +1,20 @@
+{% macro homeLinks() %}
+  <ul class="home-header__links" role="list">
+    {% for piece, route in [["work", "cases"], ["resume", "resume"], ["education", "education"]] %}
+      <li><a href="{{ locale.prefix }}{{ routes[route] }}">{{ copy.ui.home[piece] }}</a></li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
 <header class="home-header">
   <a class="site-brand home-header__brand" href="{{ locale.prefix }}{{ routes.main }}"{% if pageKey == "main" %} aria-current="page"{% endif %}>
     <img src="/assets/images/home/portrait.png" alt="" width="40" height="40">
-    <span>{{ copy.ui.home.brand }}</span>
+    <span class="home-header__brand-label"><span>{{ copy.ui.home.brand }}</span><span>{{ copy.ui.home.role }}</span></span>
   </a>
   <nav aria-label="{{ copy.ui.navigationLabel }}">
-    <ul class="home-header__links" role="list">
-      {% for piece, route in [["work", "cases"], ["resume", "resume"], ["education", "education"]] %}
-        <li><a href="{{ locale.prefix }}{{ routes[route] }}">{{ copy.ui.home[piece] }}</a></li>
-      {% endfor %}
-    </ul>
+    <div class="home-header__desktop-menu">{{ homeLinks() }}</div>
+    <details class="home-header__mobile-menu" data-home-menu>
+      <summary><span>{{ copy.ui.home.menu }}</span><span>{{ copy.ui.home.closeMenu }}</span></summary>
+      {{ homeLinks() }}
+    </details>
   </nav>
 </header>

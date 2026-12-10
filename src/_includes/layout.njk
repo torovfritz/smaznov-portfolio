@@ -5,7 +5,8 @@
 <html lang="{{ locale.lang }}">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1{% if pageKey == 'main' %}, viewport-fit=cover{% endif %}">
+    {% if pageKey == "main" %}<meta name="theme-color" content="#f8f7f4">{% endif %}
     <meta name="description" content="{{ pageText.description }}">
     <title>{{ pageText.title }} — Smaznov.</title>
     <link rel="canonical" href="{{ site.url }}{{ locale.prefix }}{{ routes[pageKey] }}">

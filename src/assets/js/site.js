@@ -147,6 +147,20 @@ const swup = new Swup({
     ],
 });
 
+const homeMenu = document.querySelector('[data-home-menu]');
+
+if (homeMenu) {
+    document.addEventListener('click', (event) => {
+        if (homeMenu.open && !homeMenu.contains(event.target)) homeMenu.open = false;
+    });
+    homeMenu.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !homeMenu.open) return;
+        event.preventDefault();
+        homeMenu.open = false;
+        homeMenu.querySelector('summary').focus();
+    });
+}
+
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[aria-current="page"]');
@@ -232,6 +246,7 @@ swup.hooks.replace('animation:in:await', async (visit) => {
 });
 
 swup.hooks.on('page:view', () => {
+    if (homeMenu) homeMenu.open = false;
     updatePersistentElements();
     return updateHomeScene();
 });
