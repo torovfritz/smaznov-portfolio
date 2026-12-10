@@ -239,6 +239,10 @@ a:focus-visible,
 .site-footer .site-nav { flex: 0 0 auto; max-inline-size: 50%; }
 
 @media (max-width: 40rem) {
+  .site-footer {
+    padding-inline: max(var(--space-16), env(safe-area-inset-left))
+      max(var(--space-16), env(safe-area-inset-right));
+  }
   .site-footer .site-nav__mobile { block-size: 1.5rem; }
   .site-footer .site-nav__mobile[open] .site-nav__list {
     transform: translateY(calc(1.5rem - 100%));

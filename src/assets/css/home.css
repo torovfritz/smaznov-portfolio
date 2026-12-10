@@ -55,6 +55,10 @@
 .home-header .site-nav__list { display: block; }
 
 @media (max-width: 40rem) {
+  .home-header {
+    padding-inline: max(var(--space-16), env(safe-area-inset-left))
+      max(var(--space-16), env(safe-area-inset-right));
+  }
   .home-header .home-header__brand { gap: 6px; }
 }
 
