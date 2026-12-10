@@ -3,13 +3,11 @@ import SwupA11yPlugin from '@swup/a11y-plugin';
 import SwupHeadPlugin from '@swup/head-plugin';
 import { animate } from 'motion/mini';
 import { createScrollMenu } from './scroll-menu.js';
-import { createGallery } from './gallery.js';
 import { playHeadingShuffle, startInitialHeadingShuffle } from './heading-shuffle.js';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const headingSelector = '[data-heading-shuffle]';
 const scrollMenu = createScrollMenu();
-let destroyGallery = createGallery(document.querySelector('[data-gallery]'));
 const imageWaitLimit = 400;
 const portrait = document.querySelector('.site-header .site-brand__portrait');
 const portraitImage = portrait?.querySelector('.portrait__image');
@@ -211,8 +209,6 @@ swup.hooks.replace('animation:in:await', async (visit) => {
 });
 
 swup.hooks.on('page:view', (visit) => {
-    destroyGallery();
-    destroyGallery = createGallery(document.querySelector('[data-gallery]'));
     updatePersistentElements();
 
     if (!visit.animation.animate) {

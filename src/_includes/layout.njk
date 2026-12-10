@@ -33,10 +33,12 @@
     <link rel="preload" href="/assets/fonts/onest-variable.ttf" as="font" type="font/ttf" crossorigin>
     <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="stylesheet" href="/assets/css/home.css">
   </head>
   <body>
     <a class="skip-link" href="#main-content">{{ copy.ui.skipToContent }}</a>
     <div class="site-layout">
+      {% include "home-header.njk" %}
       <header class="site-layout__sidebar site-header">
         <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="{{ copy.ui.brandName }} — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
           <span class="site-brand__portrait portrait">
@@ -45,7 +47,8 @@
           <span class="site-brand__name">{{ copy.ui.brandName }}</span>
         </a>
         <div class="site-header__intro" id="page-intro" data-page-transition>
-          <h1 class="site-header__title" id="page-title"{% if pageKey == 'main' %} data-heading-shuffle{% endif %}>
+          {% if pageKey != "main" %}
+          <h1 class="site-header__title" id="page-title">
             {%- if pageText.headingLines -%}
               {%- for line in pageText.headingLines -%}
                 {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
@@ -55,6 +58,7 @@
             {%- endif -%}
           </h1>
           {% if pageText.tagline %}<p class="site-header__tagline">{{ pageText.tagline }}</p>{% endif %}
+          {% endif %}
         </div>
         {% include "navigation.njk" %}
       </header>

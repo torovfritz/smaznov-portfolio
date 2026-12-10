@@ -8,21 +8,18 @@ pagination:
 permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 ---
 {% set copy = translations[locale.lang] %}
-<section class="home-gallery" aria-label="{{ copy.ui.galleryLabel }}" data-gallery>
-  {% for item in copy.gallery %}
-    <article class="home-gallery__item" data-gallery-item>
-      <div class="home-gallery__media image-placeholder">
-        <img class="home-gallery__image" src="/assets/images/case-placeholder.png" width="1320" height="844" alt=""{% if not loop.first %} loading="lazy"{% endif %}>
-      </div>
-      <div class="home-gallery__info" data-gallery-info>
-        <div class="home-gallery__info-inner">
-          <div class="home-gallery__copy">
-            <h2 class="home-gallery__title">{{ item.title }}</h2>
-            {% if item.description %}<p class="home-gallery__description">{{ item.description }}</p>{% endif %}
-          </div>
-          {% if item.type == 'case' %}<a class="home-gallery__link" href="{{ locale.prefix }}{{ routes.cases }}#{{ item.caseId }}">{{ copy.ui.caseStudy }}</a>{% endif %}
-        </div>
-      </div>
-    </article>
+<h1 class="home-title" id="page-title">{{ copy.ui.pages.main.headingLines | join(" ") }}</h1>
+<div class="home-scene" data-home-scene>
+  {% set art = "/assets/images/home/" %}
+  {% for piece in ["design", "happy", "avatar", "worldwide"] %}
+    <div class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" aria-hidden="true">
+      <img src="{{ art }}{{ piece }}{{ '.webp' if piece == 'avatar' else '.svg' }}" alt="" draggable="false">
+    </div>
   {% endfor %}
-</section>
+  {% for piece, route in [["work", "cases"], ["education", "education"], ["resume", "resume"]] %}
+    <a class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" href="{{ locale.prefix }}{{ routes[route] }}">
+      <img src="{{ art }}{{ piece }}.svg" alt="{{ copy.ui.home[piece] }}" draggable="false">
+      <span class="home-piece__label" aria-hidden="true">{{ copy.ui.home[piece] }}</span>
+    </a>
+  {% endfor %}
+</div>

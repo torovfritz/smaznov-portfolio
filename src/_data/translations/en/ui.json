@@ -1,5 +1,11 @@
 {
   "brandName": "Smaznov.",
+  "home": {
+    "brand": "smaznov./product designer",
+    "work": "Work",
+    "education": "Education",
+    "resume": "Résumé"
+  },
   "pages": {
     "main": {
       "title": "Main",

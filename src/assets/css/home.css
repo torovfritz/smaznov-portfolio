@@ -1,0 +1,143 @@
+.home-header { display: none; }
+
+@media screen {
+  html:has([data-home-scene]) { overflow: clip; }
+}
+
+.site-layout:has([data-home-scene]) {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  background: #f8f7f4;
+}
+
+.site-layout:has([data-home-scene]) > :is(.site-header, .site-footer),
+.site-layout:has([data-home-scene]) ~ .scroll-menu { display: none; }
+
+.site-layout:has([data-home-scene]) .home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 24px 12px 16px;
+  font-size: clamp(14px, 2.8vw, 18px);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+}
+
+.home-header .home-header__brand {
+  align-items: center;
+  min-width: 0;
+  gap: 9px;
+  padding: 0;
+}
+
+.home-header__brand img { flex: none; border-radius: 50%; }
+.home-header__brand span { overflow-wrap: anywhere; }
+.home-header__links { padding-top: 8px; list-style: none; text-align: end; }
+.home-header__links a { text-decoration: none; }
+.home-header__links a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
+
+.site-layout__content[data-page-key="main"] { min-height: 0; padding: 0; }
+
+[data-page-key="main"] .site-layout__content-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  max-width: none;
+}
+
+.home-title {
+  padding: 0 16px 4px;
+  font-size: clamp(18px, min(5vw, 5vh), 40px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-heading);
+  text-align: center;
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.home-title.is-pending { opacity: 0; transform: translateY(8px); }
+
+.home-scene {
+  position: relative;
+  contain: layout paint;
+  overflow: clip;
+  container-type: size;
+}
+
+.home-piece {
+  --disc: min(25cqw, 40cqh, 355px);
+  --width: var(--disc);
+  --height: var(--disc);
+  --art-width: 100.12%;
+  position: absolute;
+  inset: auto auto 0 50%;
+  width: var(--width);
+  height: var(--height);
+  transform: translate(calc(var(--x) - 50%), calc(var(--y) + 50%)) rotate(var(--angle, 0deg));
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.home-piece--design { --x: -37cqw; --y: calc(-0.5 * var(--disc)); }
+.home-piece--happy { --x: -13cqw; --y: calc(-0.5 * var(--disc)); --art-width: 102.1%; }
+.home-piece--avatar { --x: 9cqw; --y: calc(-1.28 * var(--disc)); --angle: -9deg; --art-width: 122.6%; }
+.home-piece--worldwide {
+  --x: 29cqw;
+  --y: calc(-0.67 * var(--disc));
+  --width: calc(1.619 * var(--disc));
+  --angle: -45deg;
+  --art-width: 114.45%;
+}
+
+a.home-piece {
+  --width: calc(0.75 * var(--disc));
+  --height: var(--width);
+  --art-width: 121.46%;
+  z-index: 1;
+  background-color: #3cc673;
+  pointer-events: auto;
+  overflow: clip;
+}
+
+a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
+.home-piece--work { --x: -25cqw; --y: calc(-1.31 * var(--disc)); --angle: -14deg; }
+a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 16deg; --art-width: 139.51%; }
+.home-piece--resume { --x: 31cqw; --y: calc(-1.57 * var(--disc)); --angle: -14deg; }
+
+.home-piece img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--art-width);
+  height: auto;
+  transform: translate(-50%, -50%) rotate(var(--art-angle, 0deg));
+  pointer-events: none;
+}
+
+.home-piece--work,
+.home-piece--resume { --art-angle: 13.919deg; }
+.home-piece--education { --art-angle: -34.953deg; }
+.home-piece--avatar { --art-angle: -15deg; }
+.home-piece--worldwide { --art-angle: 45deg; }
+
+#main-content .home-piece img { opacity: 1; transition: none; }
+.home-piece__label { display: none; }
+
+@media (max-width: 420px) {
+  .site-layout:has([data-home-scene]) .home-header { padding-inline: 12px; }
+  .home-header__brand img { width: 32px; height: 32px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-title { transition: none; }
+  .home-title.is-pending { opacity: 1; transform: none; }
+}
+
+@media (forced-colors: active) {
+  a.home-piece { display: grid; place-items: center; border: 2px solid LinkText; background: Canvas; }
+  a.home-piece img { display: none; }
+  .home-piece__label { display: block; font-size: clamp(10px, 3vw, 18px); color: LinkText; }
+}
