@@ -12,20 +12,20 @@ export const step = 1000 / 60;
 
 export const defaults = {
     linkRatio: 0.75,
-    ellipseRatio: 574.059 / 354.577,
+    ellipseRatio: 1.5,
     ellipseAspect: 354.566 / 574.059,
-    gravity: 2900,
-    bounce: 0.03,
-    rubberness: 0.35,
+    gravity: 2000,
+    bounce: 0.4,
+    rubberness: 0.1,
     compression: 0.005,
     friction: 0.20,
     staticFriction: 0.30,
     air: 0.003,
-    linkMass: 0.67,
+    linkMass: 2,
     ellipseMass: 2.86,
     spawnJitter: 0.01,
     entryDrop: 0.5,
-    spin: 0,
+    spin: 1,
     ellipseAngle: -45,
 };
 
