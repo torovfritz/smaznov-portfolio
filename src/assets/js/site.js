@@ -165,14 +165,23 @@ if (homeMenu) {
     });
 }
 
+let replayHome;
+
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[aria-current="page"]');
     if (!link || (!link.matches('[data-nav-key]') && !link.matches('.site-brand'))) return;
 
+    const homeLogo = link.matches('.home-header__brand');
+    if (homeLogo && (!replayHome || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;
+
     event.preventDefault();
     event.stopPropagation();
 
+    if (homeLogo) {
+        replayHome();
+        return;
+    }
     if (!portraitImage || !link.closest('[data-site-header]')) return;
     void showSmile();
 }, true);
@@ -185,6 +194,7 @@ let homeMount = 0;
 async function updateHomeScene() {
     disposeHome();
     disposeHome = () => {};
+    replayHome = undefined;
     const mount = ++homeMount;
     const scene = document.querySelector('[data-home-scene]');
     if (!scene) return;
@@ -196,6 +206,7 @@ async function updateHomeScene() {
         const composition = mountHomeScene(scene, { playground });
         const disposePlayground = playground ? mountPlayground(scene, composition, { open: true }) : () => {};
         const disposeTilt = mountTiltControl(scene, composition.setTilt);
+        replayHome = () => composition.replay({ regenerate: true });
         disposeHome = () => {
             disposePlayground();
             composition.destroy();
