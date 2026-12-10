@@ -1,6 +1,6 @@
 import { defaults, fittedDiameter, geometry, sceneSize, step } from './config.js';
 import { createSimulation, fitPose, planDrop, radii } from './physics.js';
-import { separateVisibleContacts } from './packing.js';
+import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
 
 const version = 1;
 const maxLiveFrames = 285;
@@ -37,30 +37,12 @@ function envelope(positions, disc, config) {
     return { left, right, top, bottom, width: right - left, height: bottom - top };
 }
 
-function normalizeLayout(positions, disc, config) {
-    const bounds = envelope(positions, disc, config);
-    const center = (bounds.left + bounds.right) / 2;
-    return {
-        width: bounds.width / disc,
-        height: bounds.height / disc,
-        centerX: center / disc,
-        positions: Object.fromEntries(Object.entries(positions).map(([id, pose]) => [
-            id, {
-                ...pose,
-                x: (pose.x - center) / disc,
-                y: (pose.y - bounds.bottom) / disc,
-            },
-        ])),
-    };
-}
-
 export function mountHomeScene(scene, { playground = false } = {}) {
     const pieces = [...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]);
     let config = { ...defaults };
     let seed = Math.floor(Math.random() * 4294967296);
     let size;
     let poses = {};
-    let restLayout;
     let frame = 0;
     let live;
     let playback;
@@ -97,15 +79,66 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         playback = null;
     }
 
-    function fitRestToViewport(viewport) {
-        const disc = fittedDiameter(viewport.width, viewport.height, restLayout);
-        size = { ...viewport, disc };
-        const margin = Math.max(0, (viewport.width - restLayout.width * disc) / 2);
-        const offset = Math.max(-margin, Math.min(margin, restLayout.centerX * disc));
-        poses = Object.fromEntries(Object.entries(restLayout.positions).map(([id, pose]) => [
-            id, { ...pose, x: pose.x * disc + offset, y: pose.y * disc },
+    function tryPlacement(viewport, disc) {
+        const dimensions = { ...viewport, disc };
+        const centers = Object.fromEntries(Object.entries(poses).map(([id, pose]) => [
+            id, { ...pose, ...fitPose(id, pose, dimensions, config, true) },
         ]));
+        separateVisibleContacts(centers, dimensions, config, { passes: 32, maxTravel: disc * 0.12 });
+        const bounds = envelope(centers, disc, config);
+        if (bounds.left >= -viewport.width / 2 - 0.1 && bounds.right <= viewport.width / 2 + 0.1 &&
+            bounds.top >= -viewport.height - 0.1 && bounds.bottom <= 0.1 &&
+            visibleIntersection(centers, dimensions, config) <= 0.15) {
+            return { size: dimensions, poses: centers };
+        }
+        const packed = packNearby(centers, dimensions, config);
+        return packed && { size: dimensions, poses: packed };
+    }
+
+    function reflowToViewport(viewport) {
+        const previous = size;
+        const bounds = envelope(poses, previous.disc, config);
+        const area = viewport.width * viewport.height;
+        const widening = viewport.width >= previous.width && viewport.height >= previous.height;
+        const limit = Math.min(viewport.width, viewport.height) / config.ellipseRatio;
+        let placement = tryPlacement(viewport, previous.disc);
+
+        if (!placement) {
+            // Find room at the current diameter before releasing a smaller set of bodies.
+            const suggested = previous.disc * Math.sqrt(0.82 * area / (bounds.width * bounds.height));
+            let disc = Math.min(previous.disc * 0.95, suggested, limit);
+            while (!placement) {
+                placement = tryPlacement(viewport, disc);
+                disc *= 0.85;
+            }
+        } else if (widening && bounds.width * bounds.height < 0.8 * area) {
+            // Aim for the same coverage on growth, with a small dead band for tiny drags.
+            const preferred = Math.min(limit, previous.disc * Math.sqrt(0.82 * area / (bounds.width * bounds.height)));
+            for (let disc = preferred; disc > previous.disc * 1.03; disc *= 0.94) {
+                const larger = tryPlacement(viewport, disc);
+                const grown = larger && envelope(larger.poses, disc, config);
+                if (grown && grown.width * grown.height <= area * 0.85) {
+                    placement = larger;
+                    break;
+                }
+            }
+        }
+
+        stop();
+        size = placement.size;
+        poses = placement.poses;
         paint(poses);
+        if (reduceMotion.matches) {
+            settle(poses);
+            return;
+        }
+
+        const simulation = createSimulation(size, config);
+        simulation.restore(poses);
+        simulation.resize(size);
+        live = { simulation, previous: poses, latest: poses };
+        scene.dataset.motion = 'resizing';
+        runLive(false);
     }
 
     function settle(positions) {
@@ -113,7 +146,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         opening = false;
         scene.dataset.motion = 'settled';
         poses = positions;
-        restLayout = normalizeLayout(positions, size.disc, config);
         paint(poses);
     }
 
@@ -206,6 +238,11 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         const simulation = createSimulation(size, config, progress);
         simulation.restore(poses);
         live = { simulation, previous: poses, latest: poses };
+        runLive(true);
+    }
+
+    function runLive(spawnPieces) {
+        const { simulation } = live;
         let last;
         let steps = 0;
         let accumulated = step;
@@ -215,7 +252,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             last = now;
             while (accumulated >= step) {
                 live.previous = live.latest;
-                const quiet = simulation.advance({ spawnPieces: true });
+                const quiet = simulation.advance({ spawnPieces });
                 live.latest = simulation.snapshot();
                 accumulated -= step;
                 if (quiet || ++steps >= maxLiveFrames) {
@@ -237,7 +274,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function onResize() {
         const viewport = measure();
         if (viewport.width === size.width && viewport.height === size.height) return;
-        if (restLayout) fitRestToViewport(viewport);
+        if (!opening) reflowToViewport(viewport);
         else if (Object.keys(poses).length) fitFallingToViewport(viewport);
         else {
             size = viewport;
@@ -246,12 +283,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     }
 
     function onMotionChange() {
-        if (reduceMotion.matches && opening) replay();
+        if (!reduceMotion.matches) return;
+        if (opening) replay();
+        else if (live) settle(poses);
     }
 
     function replay({ regenerate = false } = {}) {
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
-        restLayout = undefined;
         size = measure();
         if (reduceMotion.matches) {
             const plan = planEntrance();

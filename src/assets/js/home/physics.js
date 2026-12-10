@@ -41,6 +41,8 @@ export function createSimulation(size, config = defaults, { random = Math.random
     const right = Bodies.rectangle(0, -1800, wallThickness, 4200, wall);
     const floor = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
     Composite.add(engine.world, [left, right, floor]);
+    let ceiling;
+    let resized = false;
 
     const bodies = {};
     let { disc } = size;
@@ -62,6 +64,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
         Body.setPosition(left, { x: leftX, y: left.position.y });
         Body.setPosition(right, { x: rightX, y: right.position.y });
         Body.setPosition(floor, { x: 0, y: wallThickness / 2 });
+        if (ceiling) Body.setPosition(ceiling, { x: 0, y: -target.height - wallThickness / 2 });
     }
     moveWalls();
 
@@ -173,6 +176,10 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     function advance({ spawnPieces = false } = {}) {
         time += step;
+        if (resized && !spawnPieces && !ceiling) {
+            ceiling = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
+            Composite.add(engine.world, ceiling);
+        }
         moveWalls();
         if (spawnPieces) {
             bornInOrder.forEach((id, index) => {
@@ -195,6 +202,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
 
     function resize(size, positions) {
         target = size;
+        resized = true;
         engine.positionIterations = 16;
         setDiameter(size.disc);
         moveWalls();
