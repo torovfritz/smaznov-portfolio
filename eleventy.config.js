@@ -3,6 +3,7 @@ import { HtmlBasePlugin } from "@11ty/eleventy";
 import { readFileSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { surprisePieces } from "./src/assets/js/home/config.js";
 
 const source = (path) => fileURLToPath(new URL(path, import.meta.url));
 const scripts = [
@@ -42,6 +43,7 @@ export default function (eleventyConfig) {
     return svg.replace("<svg ", '<svg class="inline-logo" aria-hidden="true" focusable="false" ');
   });
   eleventyConfig.addGlobalData("physicsPlayground", () => process.env.ELEVENTY_RUN_MODE === "serve");
+  eleventyConfig.addGlobalData("homeEmojiPieces", surprisePieces);
   eleventyConfig.on("eleventy.before", () => Promise.all(scripts.map(bundleScript)));
   eleventyConfig.addWatchTarget("./src/assets/js/home/");
 

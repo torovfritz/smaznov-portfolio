@@ -1,3 +1,9 @@
+export const surprisePieces = Array.from({ length: 20 }, (_, index) => ({
+    id: `emoji-${index + 1}`,
+    symbol: index % 2 === 0 ? '💩' : '💀',
+}));
+export const surprisePieceIds = surprisePieces.map(({ id }) => id);
+
 export const pieces = {
     education: { group: 'link', angle: 12 },
     worldwide: { group: 'ellipse', angle: -45 },
@@ -6,10 +12,10 @@ export const pieces = {
     avatar: { group: 'disc', angle: 0 },
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
-    poop: { group: 'disc', angle: -12 },
-    skull: { group: 'disc', angle: 12 },
+    ...Object.fromEntries(surprisePieceIds.map((id, index) => [id, {
+        group: 'disc', angle: index % 2 === 0 ? -12 : 12,
+    }])),
 };
-export const surprisePieceIds = ['poop', 'skull'];
 export const pieceIds = Object.keys(pieces).filter((id) => !surprisePieceIds.includes(id));
 export const step = 1000 / 60;
 

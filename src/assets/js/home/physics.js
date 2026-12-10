@@ -1,5 +1,5 @@
 import Matter from 'matter-js';
-import { defaults, geometry, pieceIds, pieces, step } from './config.js';
+import { defaults, geometry, pieceIds, pieces, step, surprisePieceIds } from './config.js';
 import { packAbove } from './packing.js';
 import { createImpactDeformation } from './squash.js';
 
@@ -9,6 +9,7 @@ const radians = Math.PI / 180;
 const substeps = 3;
 const ellipseVertices = 64;
 const coverRadius = 1 / Math.cos(Math.PI / ellipseVertices);
+const emojiColumns = 5;
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 // Horizontal lane between the walls and the bottom edge's height in disc diameters.
@@ -20,8 +21,10 @@ const launchLayout = {
     education: { lane: 0.19, height: 0.01 },
     resume: { lane: 0.57, height: 1.09 },
     worldwide: { lane: 1, height: 0 },
-    poop: { lane: -0.75, height: 0 },
-    skull: { lane: 0.75, height: 0.35 },
+    ...Object.fromEntries(surprisePieceIds.map((id, index) => [id, {
+        lane: (index % emojiColumns) * 2 / (emojiColumns - 1) - 1,
+        height: Math.floor(index / emojiColumns) * 0.85,
+    }])),
 };
 
 export function radii(shape, angle) {
