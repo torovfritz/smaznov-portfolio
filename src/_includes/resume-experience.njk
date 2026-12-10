@@ -1,12 +1,14 @@
 <div class="resume">
   {% for job in jobs %}
     <article class="resume__job" aria-labelledby="job-{{ loop.index }}">
-      <span class="resume__logo resume__logo--{{ job.logo }}" style="aspect-ratio: {{ job.logoWidth }} / {{ job.logoHeight }}">
-        {{ job.logo | inlineLogo("resume") | safe }}
-      </span>
-      <header class="entry-heading">
-        <h2 class="entry-heading__title" id="job-{{ loop.index }}">{{ job.title }}</h2>
-        <p class="entry-heading__date">{{ job.dates }}</p>
+      <header class="resume__header">
+        <span class="resume__logo resume__logo--{{ job.logo }}" style="aspect-ratio: {{ job.logoWidth }} / {{ job.logoHeight }}">
+          {{ job.logo | inlineLogo("resume") | safe }}
+        </span>
+        <div class="entry-heading">
+          <h2 class="entry-heading__title" id="job-{{ loop.index }}">{{ job.title }}</h2>
+          <p class="entry-heading__date">{{ job.dates }}</p>
+        </div>
       </header>
       {% if job.description %}<p class="resume__description">{{ job.description }}</p>{% endif %}
       {% set jobIndex = loop.index %}

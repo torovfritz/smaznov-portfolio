@@ -1,9 +1,5 @@
-.home-header { display: none; }
-
 @media screen {
   html:has([data-home-scene]) { overflow: clip; overscroll-behavior: none; }
-  html:has([data-home-scene]),
-  body:has([data-home-scene]) { background-color: var(--color-home-background); }
 }
 
 .site-layout:has([data-home-scene]) {
@@ -14,26 +10,30 @@
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  background-color: var(--color-home-background);
+  background-color: var(--color-background);
 }
 
-.site-layout:has([data-home-scene]) > :is(.site-header, .site-footer),
+.site-layout:has([data-home-scene]) > .site-footer,
 .site-layout:has([data-home-scene]) ~ .scroll-menu { display: none; }
 
 .site-layout:has([data-home-scene]) .home-header {
   position: absolute;
   inset: 0 0 auto;
   z-index: 3;
+  pointer-events: none;
+}
+
+.home-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+  min-block-size: calc(7.5rem + env(safe-area-inset-top));
   padding: calc(16px + env(safe-area-inset-top)) calc(24px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));
-  font-size: 1.125rem;
-  line-height: calc(23 / 18);
-  font-weight: 600;
+  font-size: var(--text-size);
+  line-height: var(--text-line);
+  font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-label);
-  pointer-events: none;
 }
 
 .home-header .home-header__brand {
@@ -43,10 +43,10 @@
   padding: 0;
 }
 
-.home-header :is(a, summary) { pointer-events: auto; }
+.site-layout:has([data-home-scene]) .home-header :is(a, summary) { pointer-events: auto; }
 .home-header__brand img { flex: none; border-radius: 50%; }
 .home-header__brand-label { padding-block-start: 8px; overflow-wrap: anywhere; }
-.home-header nav { flex: none; padding-block-start: 8px; text-align: end; }
+.home-header nav { flex: 0 0 auto; max-inline-size: 50%; padding-block-start: 8px; text-align: end; overflow-wrap: anywhere; }
 .home-header__links { list-style: none; }
 .home-header__links a { text-decoration: none; }
 .home-header__links a:hover { text-decoration: underline; text-underline-offset: 0.18em; }

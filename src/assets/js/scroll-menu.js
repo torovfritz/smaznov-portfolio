@@ -4,7 +4,7 @@ export function createScrollMenu() {
 
   const button = menu.querySelector('[data-scroll-menu-button]');
   const label = menu.querySelector('[data-scroll-menu-label]');
-  const narrowScreen = window.matchMedia('(max-width: 1080px)');
+  const header = document.querySelector('[data-site-header]');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let expansionTimer;
   let hideTimer;
@@ -22,8 +22,8 @@ export function createScrollMenu() {
   function update() {
     frame = 0;
     if (suspended) return;
-    const title = document.querySelector('#page-title');
-    const visible = title && narrowScreen.matches && title.getBoundingClientRect().bottom <= 0;
+    const page = document.querySelector('#main-content');
+    const visible = page && page.dataset.pageKey !== 'main' && header?.getBoundingClientRect().bottom <= 0;
 
     if (visible) {
       clearTimeout(hideTimer);
@@ -45,7 +45,7 @@ export function createScrollMenu() {
       clearTimeout(expansionTimer);
       if (menu.hidden) return;
 
-      if (reducedMotion.matches || !narrowScreen.matches) {
+      if (reducedMotion.matches || page?.dataset.pageKey === 'main') {
         clearTimeout(hideTimer);
         menu.classList.remove('scroll-menu--expanded', 'scroll-menu--visible', 'scroll-menu--leaving');
         menu.hidden = true;
@@ -68,7 +68,6 @@ export function createScrollMenu() {
   });
   window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', scheduleUpdate);
-  narrowScreen.addEventListener('change', scheduleUpdate);
   reducedMotion.addEventListener('change', scheduleUpdate);
   document.fonts.ready.then(scheduleUpdate);
   update();

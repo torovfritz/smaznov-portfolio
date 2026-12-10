@@ -1,12 +1,13 @@
 {% set copy = translations[locale.lang] %}
 {% set pageText = copy.ui.pages[pageKey] %}
-{% set pageLabel = copy.ui.brandName if pageKey == 'main' else pageText.title %}
+{% set sectionLabel = copy.ui.home.role if pageKey == 'main' else '/' + copy.ui.home['work' if pageKey == 'cases' else pageKey] %}
+{% set pageLabel = copy.ui.home.brand + sectionLabel %}
 <!doctype html>
 <html lang="{{ locale.lang }}">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1{% if pageKey == 'main' %}, viewport-fit=cover{% endif %}">
-    {% if pageKey == "main" %}<meta name="theme-color" content="#f8f7f4">{% endif %}
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f8f7f4">
     <meta name="description" content="{{ pageText.description }}">
     <title>{{ pageText.title }} — Smaznov.</title>
     <link rel="canonical" href="{{ site.url }}{{ locale.prefix }}{{ routes[pageKey] }}">
@@ -41,30 +42,8 @@
     <a class="skip-link" href="#main-content">{{ copy.ui.skipToContent }}</a>
     <div class="site-layout">
       {% include "home-header.njk" %}
-      <header class="site-layout__sidebar site-header">
-        <a class="site-brand" href="{{ locale.prefix }}{{ routes.main }}" aria-label="{{ copy.ui.brandName }} — {{ copy.ui.pages.main.title }}"{% if pageKey == 'main' %} aria-current="page"{% endif %}>
-          <span class="site-brand__portrait portrait">
-            <img class="portrait__image" src="/assets/images/portrait.png" width="70" height="70" alt="">
-          </span>
-          <span class="site-brand__name">{{ copy.ui.brandName }}</span>
-        </a>
-        <div class="site-header__intro" id="page-intro" data-page-transition>
-          {% if pageKey != "main" %}
-            <h1 class="site-header__title" id="page-title">
-              {%- if pageText.headingLines -%}
-                {%- for line in pageText.headingLines -%}
-                  {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
-                {%- endfor -%}
-              {%- else -%}
-                {{ pageText.heading or pageText.title }}
-              {%- endif -%}
-            </h1>
-            {% if pageText.tagline %}<p class="site-header__tagline">{{ pageText.tagline }}</p>{% endif %}
-          {% endif %}
-        </div>
-        {% include "navigation.njk" %}
-      </header>
-      <main class="site-layout__content" id="main-content" tabindex="-1" {% if pageKey == "main" %}aria-label="{{ pageText.title }}"{% else %}aria-labelledby="page-title"{% endif %} data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}">
+      <main class="site-layout__content" id="main-content" tabindex="-1" {% if pageKey == "main" %}aria-label="{{ pageText.title }}"{% else %}aria-labelledby="page-title"{% endif %} data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}" data-section-label="{{ sectionLabel }}">
+        {% if pageKey != "main" %}<h1 class="visually-hidden" id="page-title">{{ pageText.title }}</h1>{% endif %}
         <div class="site-layout__content-inner">
           {{ content | safe }}
         </div>
@@ -74,7 +53,7 @@
     <div class="scroll-menu" data-scroll-menu hidden>
       <button class="scroll-menu__button" type="button" aria-label="{{ copy.ui.scrollToTop }}" data-scroll-menu-button>
         <span class="scroll-menu__portrait portrait">
-          <img class="portrait__image" src="/assets/images/portrait.png" alt="" width="28" height="28">
+          <img class="portrait__image" src="/assets/images/home/portrait.png" alt="" width="28" height="28">
         </span>
         <span class="scroll-menu__label" data-scroll-menu-label>{{ pageLabel }}</span>
       </button>

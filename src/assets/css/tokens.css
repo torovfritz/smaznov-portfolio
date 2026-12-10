@@ -1,4 +1,4 @@
-/* Figma: Page 3 → Styles (160:13002). 1rem = 16px at the design size. */
+/* Figma color and typography variables, with text roles from the page frames. */
 :root {
   /* Base values */
   --color-black: #000000;
@@ -6,17 +6,16 @@
   --color-white: #ffffff;
   --color-whitesmoke: #f5f5f5;
   --font-family: "Onest", sans-serif;
-  --font-medium: 500;
-  --font-bold: 700;
+  --font-medium: 450;
+  --font-bold: 660;
+  --font-body: 500;
+  --font-semibold: 600;
+  --body-size: 1rem;
+  --body-line: 1.375;
   --text-size: 1.125rem;
-  --text-line: normal;
+  --text-line: calc(23 / 18);
   --heading-size: 1.5rem;
   --heading-line: 1.5rem;
-  --display-size-desktop: 6.25rem;
-  --display-line-desktop: 5.375rem;
-  --display-size-mobile: 4.75rem;
-  --display-line-mobile: 4.125rem;
-  --tracking-display: -0.06em;
   --tracking-heading: -0.04em;
   --tracking-label: -0.02em;
   /* Repeated spacing verified in the frames and Components (161:24081). */
@@ -31,21 +30,14 @@
   --space-80: 5rem;
 
   /* Semantic application */
-  --color-background: var(--color-white);
-  --color-home-background: #f8f7f4;
+  --color-background: #f8f7f4;
+  --color-surface: var(--color-white);
+  --color-border: #e2e0da;
+  --color-inverse-text: var(--color-background);
   --color-text: var(--color-black);
   --color-text-secondary: var(--color-grey);
   --color-current-link: var(--color-grey);
   --color-focus: var(--color-black);
-  --display-size: var(--display-size-desktop);
-  --display-line: var(--display-line-desktop);
-  --sidebar-width: 33.75rem;
-  --content-width: 41.25rem;
-}
-
-@media (max-width: 520px) {
-  :root {
-    --display-size: var(--display-size-mobile);
-    --display-line: var(--display-line-mobile);
-  }
+  --content-width: 28.75rem;
+  --work-content-width: 61.25rem;
 }

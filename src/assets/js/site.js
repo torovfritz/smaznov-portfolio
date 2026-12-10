@@ -8,8 +8,7 @@ const homeBundle = new URL('home.bundle.js', document.currentScript.src);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const scrollMenu = createScrollMenu();
 const imageWaitLimit = 400;
-const portrait = document.querySelector('.site-header .site-brand__portrait');
-const portraitImage = portrait?.querySelector('.portrait__image');
+const portraitImage = document.querySelector('.home-header__brand img');
 const originalPortraitSrc = portraitImage?.getAttribute('src');
 const smilePortraitSrc = '/assets/images/portrait-smile.png';
 let portraitSequence = 0;
@@ -113,7 +112,6 @@ function updatePersistentElements() {
     const pageKey = page.dataset.pageKey;
     document.querySelectorAll('[data-nav-key]').forEach((link) => {
         const current = link.dataset.navKey === pageKey;
-        link.classList.toggle('site-nav__link--current', current);
         if (current) {
             link.setAttribute('aria-current', 'page');
             link.setAttribute('aria-disabled', 'true');
@@ -129,12 +127,15 @@ function updatePersistentElements() {
         if (pageKey === 'main') brand.setAttribute('aria-current', 'page');
         else brand.removeAttribute('aria-current');
     });
+    document.querySelectorAll('[data-brand-section]').forEach((label) => {
+        label.textContent = page.dataset.sectionLabel;
+    });
 
     scrollMenu.refresh(page.dataset.pageLabel);
 }
 
 const swup = new Swup({
-    containers: ['#page-intro', '#main-content'],
+    containers: ['#main-content'],
     animationSelector: false,
     plugins: [
         new SwupA11yPlugin({
@@ -172,7 +173,7 @@ document.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (!portraitImage || !link.closest('.site-header')) return;
+    if (!portraitImage || !link.closest('[data-site-header]')) return;
     void showSmile();
 }, true);
 

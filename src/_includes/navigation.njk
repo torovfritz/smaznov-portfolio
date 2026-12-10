@@ -3,7 +3,7 @@
     {% for key, path in routes %}
       {% if key != "main" %}
         <li class="site-nav__item">
-          <a class="site-nav__link{% if pageKey == key %} site-nav__link--current{% endif %}" href="{{ locale.prefix }}{{ path }}" data-nav-key="{{ key }}"{% if pageKey == key %} aria-current="page" aria-disabled="true" tabindex="-1"{% endif %}>{{ copy.ui.pages[key].title | lower }}</a>
+          <a class="site-nav__link" href="{{ locale.prefix }}{{ path }}" data-nav-key="{{ key }}"{% if pageKey == key %} aria-current="page" aria-disabled="true" tabindex="-1"{% endif %}>{{ copy.ui.pages[key].title | lower }}</a>
         </li>
       {% endif %}
     {% endfor %}
