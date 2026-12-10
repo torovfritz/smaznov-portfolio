@@ -235,7 +235,7 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .physics-playground__settings p { margin: 0 0 2px; color: #514d47; }
 .physics-playground__slider {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(2rem, 0.7fr) minmax(0, 5.25rem);
+  grid-template-columns: minmax(0, 1fr) minmax(2rem, 0.7fr) minmax(0, 5.25rem) auto;
   align-items: center;
   gap: 8px;
 }
@@ -251,4 +251,16 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
   font-size: 1rem;
   font-variant-numeric: tabular-nums;
   text-align: end;
+}
+.physics-playground__checkbox {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.physics-playground button.physics-playground__reset {
+  width: 1.75rem;
+  min-height: 1.75rem;
+  padding: 0;
+  font-size: 1rem;
 }

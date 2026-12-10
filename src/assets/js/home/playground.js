@@ -42,6 +42,16 @@ const sections = [
     },
 ];
 
+const diagnosticsFields = [
+    ['bounds', 'Границы сцены'],
+    ['shapes', 'Контуры объектов'],
+    ['order', 'Порядок ссылок'],
+];
+
+function resetButton(name, caption) {
+    return `<button type="button" class="physics-playground__reset" data-reset="${name}" aria-label="Сбросить настройку «${caption}»" title="Сбросить настройку «${caption}»">↺</button>`;
+}
+
 function slider([name, caption, min, max, step, value = defaults[name]]) {
     const initial = Number(value.toFixed(3));
     return `
@@ -49,6 +59,7 @@ function slider([name, caption, min, max, step, value = defaults[name]]) {
             <label for="physics-${name}">${caption}</label>
             <input id="physics-${name}" type="range" name="${name}" min="${min}" max="${max}" step="any" data-increment="${step}" value="${initial}">
             <input type="number" aria-label="${caption}, точное значение" min="${min}" max="${max}" step="any" value="${initial}">
+            ${resetButton(name, caption)}
         </div>`;
 }
 
@@ -63,7 +74,7 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
             <div class="physics-playground__actions">
                 <button type="button" data-action="replay">Повторить</button>
                 <button type="button" data-action="new">Новый разброс</button>
-                <button type="reset">Сбросить</button>
+                <button type="reset">Сбросить всё</button>
                 <button type="button" data-action="export">Скачать JSON</button>
             </div>
             ${sections.map(({ title, hint, settings, diagnostics }, index) => `
@@ -72,10 +83,11 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
                     <div class="physics-playground__settings">
                         ${hint ? `<p>${hint}</p>` : ''}
                         ${settings.map(slider).join('')}
-                        ${diagnostics ? `
-                            <label><input type="checkbox" name="bounds"> Границы сцены</label>
-                            <label><input type="checkbox" name="shapes"> Контуры объектов</label>
-                            <label><input type="checkbox" name="order"> Порядок ссылок</label>` : ''}
+                        ${diagnostics ? diagnosticsFields.map(([name, caption]) => `
+                            <div class="physics-playground__checkbox">
+                                <label><input type="checkbox" name="${name}"> ${caption}</label>
+                                ${resetButton(name, caption)}
+                            </div>`).join('') : ''}
                     </div>
                 </details>`).join('')}
         </form>`;
@@ -97,6 +109,26 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
     function updatePreview(input) {
         if (input === width) scene.style.maxWidth = `${width.value}%`;
         if (input.name === 'speed' || input.type === 'checkbox') updateDebug();
+    }
+
+    function tuneSetting(name, value) {
+        if (settings[name] === value) return;
+        settings[name] = value;
+        composition.tune(settings);
+    }
+
+    function resetField(name) {
+        const input = form.elements.namedItem(name);
+        if (input.type === 'checkbox') {
+            input.checked = input.defaultChecked;
+        } else {
+            input.value = input.defaultValue;
+            input.nextElementSibling.value = input.value;
+        }
+
+        if (input === width) scene.style.removeProperty('max-width');
+        else updatePreview(input);
+        if (Object.hasOwn(defaults, name)) tuneSetting(name, defaults[name]);
     }
 
     form.addEventListener('submit', (event) => event.preventDefault());
@@ -124,10 +156,7 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
             target.value = input.value;
             updatePreview(input);
         }
-        if (!Object.hasOwn(defaults, input.name)) return;
-        if (settings[input.name] === input.valueAsNumber) return;
-        settings[input.name] = input.valueAsNumber;
-        composition.tune(settings);
+        if (Object.hasOwn(defaults, input.name)) tuneSetting(input.name, input.valueAsNumber);
     });
     form.addEventListener('reset', (event) => {
         event.preventDefault();
@@ -141,6 +170,7 @@ export function mountPlayground(scene, composition, { open = false } = {}) {
         composition.tune(settings);
     });
     form.addEventListener('click', ({ target }) => {
+        if (target.dataset.reset) resetField(target.dataset.reset);
         const action = target.dataset.action;
         if (action === 'replay') composition.replay();
         if (action === 'new') composition.replay({ regenerate: true });
