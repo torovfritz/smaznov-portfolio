@@ -1,20 +1,7 @@
-{% macro homeLinks() %}
-  <ul class="home-header__links" role="list">
-    {% for piece, route in [["work", "cases"], ["resume", "resume"], ["education", "education"]] %}
-      <li><a href="{{ locale.prefix }}{{ routes[route] }}" data-nav-key="{{ route }}"{% if pageKey == route %} aria-current="page" aria-disabled="true" tabindex="-1"{% endif %}>{{ copy.ui.home[piece] }}</a></li>
-    {% endfor %}
-  </ul>
-{% endmacro %}
 <header class="home-header" data-site-header>
   <a class="site-brand home-header__brand" href="{{ locale.prefix }}{{ routes.main }}"{% if pageKey == "main" %} aria-current="page"{% endif %}>
     <img src="/assets/images/home/portrait.png" alt="" width="40" height="40">
     <span class="home-header__brand-label" data-brand-label>{{ pageLabel }}</span>
   </a>
-  <nav aria-label="{{ copy.ui.navigationLabel }}">
-    <div class="home-header__desktop-menu">{{ homeLinks() }}</div>
-    <details class="home-header__mobile-menu" data-home-menu>
-      <summary>{{ copy.ui.home.menu }}</summary>
-      {{ homeLinks() }}
-    </details>
-  </nav>
+  {% include "navigation.njk" %}
 </header>

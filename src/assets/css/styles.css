@@ -180,14 +180,26 @@ a:focus-visible,
     var(--block-dot) 0.045em 0.085em / 0.09em 0.17em;
 }
 
+.site-nav { text-align: end; overflow-wrap: anywhere; }
 .site-nav__list { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.125rem 0.625rem; list-style: none; }
 .site-nav__link { text-decoration: none; }
 .site-nav__link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-:is(.site-nav__link, .home-header__links a)[aria-current="page"] {
+.site-nav__link[aria-current="page"] {
   color: var(--color-current-link);
   text-decoration: none;
   cursor: default;
   pointer-events: none;
+}
+.site-nav__mobile { display: none; }
+
+@media (max-width: 40rem) {
+  .site-nav__desktop { display: none; }
+  .site-nav__mobile { display: block; }
+  .site-nav__mobile .site-nav__list { display: block; }
+  .site-nav__mobile summary { min-height: 24px; list-style: none; cursor: pointer; }
+  .site-nav__mobile summary::-webkit-details-marker { display: none; }
+  .site-nav__mobile summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+  .site-nav__mobile[open] summary { display: none; }
 }
 
 .site-layout__content {
@@ -211,13 +223,11 @@ a:focus-visible,
 
 .site-footer {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: var(--space-16);
-  min-block-size: 7.5rem;
   padding: var(--space-20)
-    max(var(--space-40), env(safe-area-inset-right))
+    max(var(--space-24), env(safe-area-inset-right))
     calc(var(--space-20) + env(safe-area-inset-bottom))
     max(var(--space-30), env(safe-area-inset-left));
   font-size: var(--text-size);
@@ -225,11 +235,15 @@ a:focus-visible,
   font-weight: var(--font-semibold);
   letter-spacing: var(--tracking-label);
 }
+.site-footer .site-brand { min-width: 0; }
+.site-footer [data-brand-label] { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.site-footer .site-nav { flex: 0 0 auto; max-inline-size: 50%; }
 
 @media (max-width: 40rem) {
-  .site-footer {
-    padding-inline: max(var(--space-16), env(safe-area-inset-left))
-      max(var(--space-16), env(safe-area-inset-right));
+  .site-footer .site-nav__mobile { block-size: 1.5rem; }
+  .site-footer .site-nav__mobile[open] .site-nav__list {
+    transform: translateY(calc(1.5rem - 100%));
+    background: var(--color-background);
   }
 }
 

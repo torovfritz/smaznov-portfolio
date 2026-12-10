@@ -148,20 +148,23 @@ const swup = new Swup({
     ],
 });
 
-const homeMenu = document.querySelector('[data-home-menu]');
+const siteMenus = document.querySelectorAll('[data-site-menu]');
 
-if (homeMenu) {
-    document.addEventListener('click', (event) => {
-        if (homeMenu.open && !homeMenu.contains(event.target)) homeMenu.open = false;
-    }, true);
-    homeMenu.addEventListener('toggle', () => {
-        if (homeMenu.open) homeMenu.querySelector('a').focus();
+document.addEventListener('click', (event) => {
+    for (const menu of siteMenus) {
+        if (menu.open && !menu.contains(event.target)) menu.open = false;
+    }
+}, true);
+
+for (const menu of siteMenus) {
+    menu.addEventListener('toggle', () => {
+        if (menu.open) menu.querySelector('a:not([aria-disabled="true"])')?.focus({ preventScroll: true });
     });
-    homeMenu.addEventListener('keydown', (event) => {
-        if (event.key !== 'Escape' || !homeMenu.open) return;
+    menu.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape' || !menu.open) return;
         event.preventDefault();
-        homeMenu.open = false;
-        homeMenu.querySelector('summary').focus();
+        menu.open = false;
+        menu.querySelector('summary').focus({ preventScroll: true });
     });
 }
 
@@ -261,7 +264,7 @@ swup.hooks.replace('animation:in:await', async (visit) => {
 });
 
 swup.hooks.on('page:view', () => {
-    if (homeMenu) homeMenu.open = false;
+    for (const menu of siteMenus) menu.open = false;
     updatePersistentElements();
     return updateHomeScene();
 });

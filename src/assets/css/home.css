@@ -53,20 +53,11 @@ html:has([data-home-scene]) { --color-background: var(--color-home-background); 
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.home-header nav { flex: 0 0 auto; max-inline-size: 50%; padding-block-start: 8px; text-align: end; overflow-wrap: anywhere; }
-.home-header__links { list-style: none; }
-.home-header__links a { text-decoration: none; }
-.home-header__links a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
-.home-header__mobile-menu { display: none; }
+.home-header .site-nav { flex: 0 0 auto; max-inline-size: 50%; padding-block-start: 8px; }
+.home-header .site-nav__list { display: block; }
 
 @media (max-width: 40rem) {
   .home-header .home-header__brand { gap: 6px; }
-  .home-header__desktop-menu { display: none; }
-  .home-header__mobile-menu { display: block; }
-  .home-header__mobile-menu summary { min-height: 24px; list-style: none; cursor: pointer; }
-  .home-header__mobile-menu summary::-webkit-details-marker { display: none; }
-  .home-header__mobile-menu summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
-  .home-header__mobile-menu[open] summary { display: none; }
 }
 
 .site-layout__content[data-page-key="main"] {
