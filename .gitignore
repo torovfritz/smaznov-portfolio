@@ -6,4 +6,4 @@ _site/
 .cache/
 .mirror/
 qa/
-src/assets/js/site.bundle.js
+src/assets/js/*.bundle.js

@@ -18,6 +18,7 @@
   "dependencies": {
     "@swup/a11y-plugin": "^5.2.1",
     "@swup/head-plugin": "^2.3.1",
+    "matter-js": "0.20.0",
     "motion": "^14.14.0",
     "swup": "^4.10.0"
   }

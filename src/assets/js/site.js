@@ -3,10 +3,9 @@ import SwupA11yPlugin from '@swup/a11y-plugin';
 import SwupHeadPlugin from '@swup/head-plugin';
 import { animate } from 'motion/mini';
 import { createScrollMenu } from './scroll-menu.js';
-import { playHeadingShuffle, startInitialHeadingShuffle } from './heading-shuffle.js';
 
+const homeBundle = new URL('home.bundle.js', document.currentScript.src);
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const headingSelector = '[data-heading-shuffle]';
 const scrollMenu = createScrollMenu();
 const imageWaitLimit = 400;
 const portrait = document.querySelector('.site-header .site-brand__portrait');
@@ -162,7 +161,27 @@ document.addEventListener('click', (event) => {
 
 prepareImages();
 
-let stopHeadingShuffle = startInitialHeadingShuffle(document.querySelector(headingSelector));
+let disposeHome = () => {};
+let homeMount = 0;
+
+async function updateHomeScene() {
+    disposeHome();
+    disposeHome = () => {};
+    const mount = ++homeMount;
+    const scene = document.querySelector('[data-home-scene]');
+    if (!scene) return;
+
+    try {
+        const { mountHomeScene } = await import(homeBundle.href);
+        if (mount !== homeMount || !scene.isConnected) return;
+        const composition = mountHomeScene(scene);
+        disposeHome = () => composition.destroy();
+    } catch (error) {
+        console.error('Unable to start the home composition', error);
+    }
+}
+
+void updateHomeScene();
 
 swup.hooks.replace('animation:out:await', async (visit) => {
     if (!visit.animation.animate || reducedMotion.matches) return;
@@ -189,9 +208,6 @@ swup.hooks.replace('animation:in:await', async (visit) => {
     try {
         await waitForVisibleImages(pending);
 
-        if (!visit.done) {
-            stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector));
-        }
         const animation = animate(
             '[data-page-transition]',
             {
@@ -208,16 +224,11 @@ swup.hooks.replace('animation:in:await', async (visit) => {
     }
 });
 
-swup.hooks.on('page:view', (visit) => {
+swup.hooks.on('page:view', () => {
     updatePersistentElements();
-
-    if (!visit.animation.animate) {
-        stopHeadingShuffle = playHeadingShuffle(document.querySelector(headingSelector));
-    }
+    return updateHomeScene();
 });
 swup.hooks.on('visit:start', () => {
-    stopHeadingShuffle();
-    stopHeadingShuffle = () => {};
     resetPortraitSequence();
     scrollMenu.suspend();
 });

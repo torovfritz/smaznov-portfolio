@@ -141,3 +141,17 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
   a.home-piece img { display: none; }
   .home-piece__label { display: block; font-size: clamp(10px, 3vw, 18px); color: LinkText; }
 }
+
+.home-piece[hidden] { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-js .home-scene:not([data-motion]),
+  .has-js .home-title:has(+ .home-scene:not([data-motion])) {
+    animation: home-initializing 0s 250ms backwards;
+  }
+
+  @keyframes home-initializing {
+    from { visibility: hidden; }
+    to { visibility: visible; }
+  }
+}

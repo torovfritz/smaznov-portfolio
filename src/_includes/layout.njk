@@ -13,7 +13,7 @@
       <link rel="alternate" hreflang="{{ alternate.lang }}" href="{{ site.url }}{{ alternate.prefix }}{{ routes[pageKey] }}">
     {% endfor %}
     <script>
-      document.documentElement.classList.add('has-js', 'heading-shuffle-pending');
+      document.documentElement.classList.add('has-js');
       document.addEventListener('load', (event) => {
         const image = event.target;
         if (!(image instanceof HTMLImageElement)) return;
@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="/assets/css/tokens.css">
     <link rel="stylesheet" href="/assets/css/styles.css">
     <link rel="stylesheet" href="/assets/css/home.css">
+    {% if pageKey == "main" %}<link rel="modulepreload" href="/assets/js/home.bundle.js">{% endif %}
   </head>
   <body>
     <a class="skip-link" href="#main-content">{{ copy.ui.skipToContent }}</a>
@@ -48,16 +49,16 @@
         </a>
         <div class="site-header__intro" id="page-intro" data-page-transition>
           {% if pageKey != "main" %}
-          <h1 class="site-header__title" id="page-title">
-            {%- if pageText.headingLines -%}
-              {%- for line in pageText.headingLines -%}
-                {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
-              {%- endfor -%}
-            {%- else -%}
-              {{ pageText.heading or pageText.title }}
-            {%- endif -%}
-          </h1>
-          {% if pageText.tagline %}<p class="site-header__tagline">{{ pageText.tagline }}</p>{% endif %}
+            <h1 class="site-header__title" id="page-title">
+              {%- if pageText.headingLines -%}
+                {%- for line in pageText.headingLines -%}
+                  {{ line }}{% if not loop.last %}<br>{{ " " }}{% endif %}
+                {%- endfor -%}
+              {%- else -%}
+                {{ pageText.heading or pageText.title }}
+              {%- endif -%}
+            </h1>
+            {% if pageText.tagline %}<p class="site-header__tagline">{{ pageText.tagline }}</p>{% endif %}
           {% endif %}
         </div>
         {% include "navigation.njk" %}
