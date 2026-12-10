@@ -28,6 +28,9 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
       <span class="home-piece__label">{{ copy.ui.home[piece] }}</span>
     </a>
   {% endfor %}
+  {% for piece, emoji in [["poop", "💩"], ["skull", "💀"]] %}
+    <div class="home-piece home-piece--emoji" data-piece="{{ piece }}" aria-hidden="true" hidden><span>{{ emoji }}</span></div>
+  {% endfor %}
   <div class="home-tilt" data-tilt-control data-tilt-unavailable="{{ copy.ui.home.tiltUnavailable }}" hidden>
     <button type="button" aria-pressed="false">{{ copy.ui.home.tilt }}</button>
     <span role="status"></span>

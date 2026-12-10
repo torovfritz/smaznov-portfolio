@@ -1,4 +1,4 @@
-import { defaults, diameterStep, geometry, sceneSize, step } from './config.js';
+import { defaults, diameterStep, geometry, pieceIds, sceneSize, step, surprisePieceIds } from './config.js';
 import { createSimulation, fitPose, launchPoses, planDrop, radii } from './physics.js';
 import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
 import { flatDeformation } from './squash.js';
@@ -44,12 +44,12 @@ function envelope(positions, disc, config) {
     return { left, right, top, bottom, width: right - left, height: bottom - top };
 }
 
-function fitViewport({ width, height }, config) {
-    const viewport = sceneSize(width, height, config);
+function fitViewport({ width, height }, config, ids) {
+    const viewport = sceneSize(width, height, config, ids);
     // Verify that this diameter admits a placement independently of the current pile.
     for (let disc = viewport.disc; ; disc /= diameterStep) {
         const size = { ...viewport, disc };
-        const reserve = packNearby(launchPoses(size, config), size, config);
+        const reserve = packNearby(launchPoses(size, config, { ids }), size, config);
         if (reserve) return { size, reserve };
     }
 }
@@ -57,14 +57,15 @@ function fitViewport({ width, height }, config) {
 export function mountHomeScene(scene, { playground = false } = {}) {
     const pieces = [...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]);
     let config = { ...defaults };
+    let ids = pieceIds;
     let seed = Math.floor(Math.random() * 4294967296);
     let size;
     let poses = {};
     let frame = 0;
     let live;
     let opening = false;
-    let pendingFit;
     let tilt;
+    let pendingFit;
     let destroyed = false;
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
 
@@ -147,13 +148,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         scene.dataset.motion = 'falling';
         poses = {};
         paint(poses);
-        const simulation = createSimulation(size, config, { random: seededRandom(seed) });
+        const simulation = createSimulation(size, config, { random: seededRandom(seed), ids });
         live = { simulation, previous: poses, latest: poses };
         runLive(true);
     }
 
     function resumeSimulation(motion) {
-        const simulation = createSimulation(size, config);
+        const simulation = createSimulation(size, config, { ids });
         simulation.restore(poses);
         simulation.resize(size);
         live = { simulation, previous: poses, latest: poses };
@@ -229,7 +230,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function onResize() {
         const viewport = measure();
         if (viewport.width === size.width && viewport.height === size.height) return;
-        const fit = fitViewport(viewport, config);
+        const fit = fitViewport(viewport, config, ids);
         if (!opening) reflowToViewport(fit);
         else if (Object.keys(poses).length) {
             fitFallingToViewport(fit.size);
@@ -243,16 +244,17 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function onMotionChange() {
         if (!reduceMotion.matches) return;
         tilt = undefined;
-        if (opening) replay();
+        if (opening) replay({ surprise: ids === surprisePieceIds });
         else if (live) settle(poses);
     }
 
-    function replay({ regenerate = false } = {}) {
+    function replay({ regenerate = false, surprise = false } = {}) {
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
+        ids = surprise ? surprisePieceIds : pieceIds;
         pendingFit = undefined;
-        ({ size } = fitViewport(measure(), config));
+        ({ size } = fitViewport(measure(), config, ids));
         if (reduceMotion.matches) {
-            const { frames } = planDrop(size, config, seededRandom(seed));
+            const { frames } = planDrop(size, config, seededRandom(seed), ids);
             settle(frames.at(-1));
         } else {
             initialDrop();

@@ -209,7 +209,13 @@ async function updateHomeScene() {
         const composition = mountHomeScene(scene, { playground });
         const disposePlayground = playground ? mountPlayground(scene, composition, { open: true }) : () => {};
         const disposeTilt = mountTiltControl(scene, composition.setTilt);
-        replayHome = () => composition.replay({ regenerate: true });
+        let lastLogoClick = -Infinity;
+        replayHome = () => {
+            const now = performance.now();
+            const surprise = now - lastLogoClick <= 450;
+            lastLogoClick = surprise ? -Infinity : now;
+            composition.replay({ regenerate: true, surprise });
+        };
         disposeHome = () => {
             disposePlayground();
             composition.destroy();

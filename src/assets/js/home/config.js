@@ -6,8 +6,11 @@ export const pieces = {
     avatar: { group: 'disc', angle: 0 },
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
+    poop: { group: 'disc', angle: -12 },
+    skull: { group: 'disc', angle: 12 },
 };
-export const pieceIds = Object.keys(pieces);
+export const surprisePieceIds = ['poop', 'skull'];
+export const pieceIds = Object.keys(pieces).filter((id) => !surprisePieceIds.includes(id));
 export const step = 1000 / 60;
 
 export const defaults = {
@@ -42,17 +45,18 @@ export function fittedDiameter(width, height, bounds) {
     return diameterStep ** Math.floor(Math.log(limit) / Math.log(diameterStep) + 1e-10);
 }
 
-export function sceneSize(width, height, config = defaults) {
+export function sceneSize(width, height, config = defaults, ids = pieceIds) {
     // Estimate the diameter from the viewport and the occupied area.
-    const filledArea = pieceIds.reduce((area, id) => {
+    const filledArea = ids.reduce((area, id) => {
         const { width, height } = geometry(id, 1, config);
         return area + Math.PI * width * height / 4;
     }, 0);
     const aspect = width / height;
     const footprint = filledArea / 0.7;
+    const widestAspect = ids.includes('worldwide') ? config.ellipseRatio : 1;
     const disc = fittedDiameter(width, height, {
-        width: Math.max(config.ellipseRatio, Math.sqrt(footprint * aspect)),
-        height: Math.max(config.ellipseRatio, Math.sqrt(footprint / aspect)),
+        width: Math.max(widestAspect, Math.sqrt(footprint * aspect)),
+        height: Math.max(widestAspect, Math.sqrt(footprint / aspect)),
     });
 
     return { width, height, disc };

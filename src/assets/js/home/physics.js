@@ -20,6 +20,8 @@ const launchLayout = {
     education: { lane: 0.19, height: 0.01 },
     resume: { lane: 0.57, height: 1.09 },
     worldwide: { lane: 1, height: 0 },
+    poop: { lane: -0.75, height: 0 },
+    skull: { lane: 0.75, height: 0.35 },
 };
 
 export function radii(shape, angle) {
@@ -31,8 +33,8 @@ export function radii(shape, angle) {
     };
 }
 
-export function launchPoses({ width, disc }, config, random = () => 0.5) {
-    return Object.fromEntries(pieceIds.map((id) => {
+export function launchPoses({ width, disc }, config, { random = () => 0.5, ids = pieceIds } = {}) {
+    return Object.fromEntries(ids.map((id) => {
         const shape = geometry(id, disc, config);
         const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
         const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
@@ -49,7 +51,7 @@ export function launchPoses({ width, disc }, config, random = () => 0.5) {
     }));
 }
 
-export function createSimulation(size, config = defaults, { random = Math.random } = {}) {
+export function createSimulation(size, config = defaults, { random = Math.random, ids = pieceIds } = {}) {
     const engine = Engine.create({ enableSleeping: true, positionIterations: 12, velocityIterations: 6 });
     const squash = createImpactDeformation(engine, config);
     engine.gravity.y = config.gravity / 1000;
@@ -148,7 +150,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     function releasePieces() {
-        const preferred = launchPoses(target, config, random);
+        const preferred = launchPoses(target, config, { random, ids });
         const staged = packAbove(preferred, disc, config, 1.005);
         // Begin partway through the offscreen fall so the group enters in quick succession.
         const vy = Math.sqrt(2 * config.gravity * target.height * config.entryDrop) * step / 1000;
@@ -200,7 +202,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
             squash.update(disc);
             Engine.update(engine, step / substeps);
         }
-        const quiet = !squash.active && values.length === pieceIds.length &&
+        const quiet = !squash.active && values.length === ids.length &&
             values.every((body, index) => {
                 const { x, y } = before[index];
                 const travel = Math.hypot(body.position.x - x, body.position.y - y);
@@ -248,8 +250,8 @@ export function fitPose(id, pose, size, config = defaults, keepTop = false) {
     };
 }
 
-export function planDrop(size, config = defaults, random = Math.random) {
-    const simulation = createSimulation(size, config, { random });
+export function planDrop(size, config = defaults, random = Math.random, ids = pieceIds) {
+    const simulation = createSimulation(size, config, { random, ids });
     const frames = [];
     let settled = false;
     const steps = 285 + Math.ceil(Math.max(0, size.height - 950) / 16);

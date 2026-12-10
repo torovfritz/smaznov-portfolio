@@ -1,4 +1,4 @@
-import { geometry, pieceIds } from './config.js';
+import { geometry, pieces } from './config.js';
 
 const axes = Array.from({ length: 32 }, (_, index) => {
     const angle = index * Math.PI / 32;
@@ -84,7 +84,7 @@ function findSeat(piece, placed, size) {
 }
 
 function packingPieces(poses, disc, config, scale) {
-    return pieceIds.filter((id) => poses[id]).map((id) => {
+    return Object.keys(pieces).filter((id) => poses[id]).map((id) => {
         const shape = geometry(id, disc, config);
         const pose = poses[id];
         const outline = axes.map(({ angle }) => {

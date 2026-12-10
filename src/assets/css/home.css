@@ -44,6 +44,7 @@
 }
 
 .site-layout:has([data-home-scene]) .home-header :is(a, summary) { pointer-events: auto; }
+.site-layout:has([data-home-scene]) .home-header__brand { touch-action: manipulation; }
 .home-header__brand img { flex: none; border-radius: 50%; }
 .home-header__brand-label {
   padding-block-start: 8px;
@@ -201,6 +202,17 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 
 @media (forced-colors: active) {
   a.home-piece { border: 2px solid LinkText; background: Canvas; color: LinkText; }
+}
+
+.home-piece--emoji {
+  display: grid;
+  place-items: center;
+  container-type: inline-size;
+  line-height: 1;
+}
+.home-piece--emoji span {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  font-size: 88cqi;
 }
 
 .home-piece[hidden] { display: none; }
