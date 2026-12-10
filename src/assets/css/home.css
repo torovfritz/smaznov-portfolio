@@ -143,7 +143,7 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
   left: 50%;
   width: var(--art-width);
   height: auto;
-  transform: translate(-50%, -50%) rotate(var(--art-angle, 0deg));
+  transform: translate(-50%, -50%) rotate(var(--image-angle, var(--art-angle, 0deg)));
   pointer-events: none;
 }
 
@@ -153,8 +153,8 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .home-piece--worldwide { --art-angle: 45deg; }
 
 .home-piece__portrait {
+  --image-angle: calc(var(--art-angle) - var(--angle));
   clip-path: polygon(var(--portrait-cutout));
-  transform: translate(-50%, -50%) rotate(calc(var(--art-angle) - var(--angle)));
 }
 .home-piece__portrait-ring {
   clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--portrait-cutout), var(--portrait-cutout-start));
