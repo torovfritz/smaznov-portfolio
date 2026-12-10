@@ -5,7 +5,9 @@
 }
 
 .site-layout:has([data-home-scene]) {
-  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   min-height: 0;
@@ -16,6 +18,9 @@
 .site-layout:has([data-home-scene]) ~ .scroll-menu { display: none; }
 
 .site-layout:has([data-home-scene]) .home-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -24,6 +29,7 @@
   font-size: clamp(14px, 2.8vw, 18px);
   font-weight: 600;
   letter-spacing: var(--tracking-label);
+  pointer-events: none;
 }
 
 .home-header .home-header__brand {
@@ -33,6 +39,7 @@
   padding: 0;
 }
 
+.home-header a { pointer-events: auto; }
 .home-header__brand img { flex: none; border-radius: 50%; }
 .home-header__brand span { overflow-wrap: anywhere; }
 .home-header__links { padding-top: 8px; list-style: none; text-align: end; }
@@ -43,22 +50,9 @@
 
 [data-page-key="main"] .site-layout__content-inner {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   max-width: none;
 }
-
-.home-title {
-  padding: 0 16px 4px;
-  font-size: clamp(18px, min(5vw, 5vh), 40px);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: var(--tracking-heading);
-  text-align: center;
-  transition: opacity 400ms ease, transform 400ms ease;
-}
-
-.home-title.is-pending { opacity: 0; transform: translateY(8px); }
 
 .home-scene {
   position: relative;
@@ -131,11 +125,6 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
   .home-header__brand img { width: 32px; height: 32px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .home-title { transition: none; }
-  .home-title.is-pending { opacity: 1; transform: none; }
-}
-
 @media (forced-colors: active) {
   a.home-piece { display: grid; place-items: center; border: 2px solid LinkText; background: Canvas; }
   a.home-piece img { display: none; }
@@ -145,8 +134,7 @@ a.home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 1
 .home-piece[hidden] { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .has-js .home-scene:not([data-motion]),
-  .has-js .home-title:has(+ .home-scene:not([data-motion])) {
+  .has-js .home-scene:not([data-motion]) {
     animation: home-initializing 0s 250ms backwards;
   }
 

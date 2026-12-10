@@ -23,7 +23,7 @@ export function createScrollMenu() {
     frame = 0;
     if (suspended) return;
     const title = document.querySelector('#page-title');
-    const visible = title && !title.matches('.home-title') && narrowScreen.matches && title.getBoundingClientRect().bottom <= 0;
+    const visible = title && narrowScreen.matches && title.getBoundingClientRect().bottom <= 0;
 
     if (visible) {
       clearTimeout(hideTimer);

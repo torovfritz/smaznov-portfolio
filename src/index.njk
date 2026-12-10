@@ -8,7 +8,6 @@ pagination:
 permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 ---
 {% set copy = translations[locale.lang] %}
-<h1 class="home-title" id="page-title">{{ copy.ui.pages.main.headingLines | join(" ") }}</h1>
 <div class="home-scene" data-home-scene{% if physicsPlayground %} data-playground{% endif %}>
   {% set art = "/assets/images/home/" %}
   {% for piece in ["design", "happy", "avatar", "worldwide"] %}

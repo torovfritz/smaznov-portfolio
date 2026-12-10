@@ -34,7 +34,7 @@ export const defaults = {
     avatarAngle: 9,
     ellipseAngle: -45,
     ellipseTilt: 11,
-    wallSpeed: 1450,
+    wallSpeed: 780,
     validate: true,
 };
 

@@ -63,7 +63,7 @@
         </div>
         {% include "navigation.njk" %}
       </header>
-      <main class="site-layout__content" id="main-content" tabindex="-1" aria-labelledby="page-title" data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}">
+      <main class="site-layout__content" id="main-content" tabindex="-1" {% if pageKey == "main" %}aria-label="{{ pageText.title }}"{% else %}aria-labelledby="page-title"{% endif %} data-page-transition data-page-key="{{ pageKey }}" data-page-label="{{ pageLabel }}">
         <div class="site-layout__content-inner">
           {{ content | safe }}
         </div>

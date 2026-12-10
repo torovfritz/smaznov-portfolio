@@ -73,7 +73,6 @@ function recoveryPose(positions, size, config) {
 }
 
 export function mountHomeScene(scene, { playground = false } = {}) {
-    const title = scene.previousElementSibling;
     const elements = Object.fromEntries([...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]));
     const pieces = Object.entries(elements);
     let config = { ...defaults };
@@ -107,11 +106,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             element.style.setProperty('--angle', `${angle}rad`);
         }
         if (playground) {
-            const width = live?.simulation.width ?? Math.min(size.width, 4.24 * size.disc);
-            const overlap = collisionOverlap(size, config);
-            scene.style.setProperty('--arena-width', `${width - overlap * size.disc}px`);
-            scene.style.setProperty('--floor-offset', `${overlap * size.disc / 2}px`);
-            scene.style.setProperty('--collision-inset', `${overlap * 50}%`);
+            const inset = live?.simulation.wallInset ?? collisionOverlap(size, config) * size.disc / 2;
+            const width = live?.simulation.width ?? size.width;
+            const collisionDiameter = live?.simulation.collisionDiameter ?? size.disc - 2 * inset;
+            const collisionInset = (1 - collisionDiameter / size.disc) * 50;
+            scene.style.setProperty('--arena-width', `${width - 2 * inset}px`);
+            scene.style.setProperty('--floor-offset', `${inset}px`);
+            scene.style.setProperty('--collision-inset', `${collisionInset}%`);
         }
     }
 
@@ -134,7 +135,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         scene.dataset.motion = 'settled';
         poses = positions;
         draw(poses, { fitTop: true });
-        title.classList.remove('is-pending');
         if (config.validate) remember(poses, size);
     }
 
@@ -172,7 +172,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function initialDrop() {
         stop();
         opening = true;
-        title.classList.add('is-pending');
         scene.dataset.motion = 'falling';
         poses = {};
         draw(poses);
@@ -201,12 +200,12 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         let start;
         function glide(now) {
             start ??= now;
-            const progress = Math.min(1, (now - start) / 320);
+            const progress = Math.min(1, (now - start) / 500);
             if (progress === 1) {
                 settle(to);
                 return;
             }
-            const ease = 1 - (1 - progress) ** 3;
+            const ease = progress * progress * (3 - 2 * progress);
             poses = Object.fromEntries(pieceIds.map((id) => [
                 id, interpolate(from[id] ?? to[id], to[id], ease),
             ]));
@@ -234,26 +233,35 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         const progress = playback ?? { elapsed: 0 };
         stop();
         const simulation = createSimulation(oldSize, config, progress);
-        simulation.restore(from);
+        const current = opening ? from : Object.fromEntries(Object.entries(from).map(([id, pose]) => [
+            id, fitPose(id, pose, oldSize, config, true),
+        ]));
+        simulation.restore(current);
         simulation.resize(size);
         live = { simulation, frames: 0 };
         let last;
         let accumulated = 0;
+        let previous = current;
+        let latest = current;
 
         function tick(now) {
             accumulated += Math.min(50, now - (last ?? now)) * debug.speed;
             last = now;
             let quiet = false;
             while (accumulated >= step) {
+                previous = latest;
                 quiet = simulation.advance({ spawnPieces: opening });
+                latest = simulation.snapshot();
                 live.frames++;
                 accumulated -= step;
                 if (quiet) break;
             }
-            poses = simulation.snapshot();
+            poses = Object.fromEntries(Object.entries(latest).map(([id, pose]) => [
+                id, interpolate(previous[id] ?? pose, pose, Math.min(1, accumulated / step)),
+            ]));
             draw(poses);
             if (quiet || live.frames >= maxLiveFrames) {
-                if (!config.validate || validPose(poses, size, config)) settle(poses);
+                if (!config.validate || validPose(latest, size, config)) settle(latest);
                 else recover();
                 return;
             }
