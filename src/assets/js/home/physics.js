@@ -31,6 +31,24 @@ export function radii(shape, angle) {
     };
 }
 
+export function launchPoses({ width, disc }, config, random = () => 0.5) {
+    return Object.fromEntries(pieceIds.map((id) => {
+        const shape = geometry(id, disc, config);
+        const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
+        const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
+        const bounds = radii(shape, angle);
+        const edge = Math.max(0, width / 2 - bounds.x * coverRadius);
+        const { lane, height } = launchLayout[id];
+        const jitter = (random() * 2 - 1) * width * config.spawnJitter;
+        return [id, {
+            x: clamp(lane * edge + jitter, -edge, edge),
+            y: -bounds.y - height * disc,
+            angle,
+            spin: (random() * 2 - 1) * config.spin / 60,
+        }];
+    }));
+}
+
 export function createSimulation(size, config = defaults, { random = Math.random } = {}) {
     const engine = Engine.create({ enableSleeping: true, positionIterations: 12, velocityIterations: 6 });
     const squash = createImpactDeformation(engine, config);
@@ -129,24 +147,8 @@ export function createSimulation(size, config = defaults, { random = Math.random
         for (const [id, pose] of Object.entries(poses)) add(createBody(id, pose));
     }
 
-    function launchPose(id) {
-        const shape = geometry(id, disc, config);
-        const originAngle = id === 'worldwide' ? shape.angle : pieces[id].angle;
-        const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
-        const bounds = radii(shape, angle);
-        const edge = Math.max(0, target.width / 2 - bounds.x * coverRadius);
-        const { lane, height } = launchLayout[id];
-        const jitter = (random() * 2 - 1) * target.width * config.spawnJitter;
-        return {
-            x: clamp(lane * edge + jitter, -edge, edge),
-            y: -bounds.y - height * disc,
-            angle,
-            spin: (random() * 2 - 1) * config.spin / 60,
-        };
-    }
-
     function releasePieces() {
-        const preferred = Object.fromEntries(pieceIds.map((id) => [id, launchPose(id)]));
+        const preferred = launchPoses(target, config, random);
         const staged = packAbove(preferred, disc, config, 1.005);
         // Begin partway through the offscreen fall so the group enters in quick succession.
         const vy = Math.sqrt(2 * config.gravity * target.height * config.entryDrop) * step / 1000;

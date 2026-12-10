@@ -1,5 +1,5 @@
-import { defaults, geometry, sceneSize, step } from './config.js';
-import { createSimulation, fitPose, planDrop, radii } from './physics.js';
+import { defaults, diameterStep, geometry, sceneSize, step } from './config.js';
+import { createSimulation, fitPose, launchPoses, planDrop, radii } from './physics.js';
 import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
 import { flatDeformation } from './squash.js';
 
@@ -44,6 +44,16 @@ function envelope(positions, disc, config) {
     return { left, right, top, bottom, width: right - left, height: bottom - top };
 }
 
+function fitViewport({ width, height }, config) {
+    const viewport = sceneSize(width, height, config);
+    // Verify that this diameter admits a placement independently of the current pile.
+    for (let disc = viewport.disc; ; disc /= diameterStep) {
+        const size = { ...viewport, disc };
+        const reserve = packNearby(launchPoses(size, config), size, config);
+        if (reserve) return { size, reserve };
+    }
+}
+
 export function mountHomeScene(scene, { playground = false } = {}) {
     const pieces = [...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]);
     let config = { ...defaults };
@@ -53,12 +63,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let frame = 0;
     let live;
     let opening = false;
+    let pendingFit;
     let tilt;
     let destroyed = false;
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
 
     function measure() {
-        return sceneSize(Math.max(1, scene.clientWidth), Math.max(1, scene.clientHeight), config);
+        return { width: Math.max(1, scene.clientWidth), height: Math.max(1, scene.clientHeight) };
     }
 
     function paint(visible) {
@@ -86,54 +97,26 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         live = null;
     }
 
-    function tryPlacement(viewport, disc) {
-        const dimensions = { ...viewport, disc };
+    function tryPlacement(dimensions) {
+        const { width, height, disc } = dimensions;
         const centers = Object.fromEntries(Object.entries(poses).map(([id, pose]) => [
             id, { ...pose, ...fitPose(id, pose, dimensions, config, true) },
         ]));
         separateVisibleContacts(centers, dimensions, config, { passes: 32, maxTravel: disc * 0.12 });
         const bounds = envelope(centers, disc, config);
-        if (bounds.left >= -viewport.width / 2 - 0.1 && bounds.right <= viewport.width / 2 + 0.1 &&
-            bounds.top >= -viewport.height - 0.1 && bounds.bottom <= 0.1 &&
+        if (bounds.left >= -width / 2 - 0.1 && bounds.right <= width / 2 + 0.1 &&
+            bounds.top >= -height - 0.1 && bounds.bottom <= 0.1 &&
             visibleIntersection(centers, dimensions, config) <= 0.15) {
-            return { size: dimensions, poses: centers };
+            return centers;
         }
-        const packed = packNearby(centers, dimensions, config);
-        return packed && { size: dimensions, poses: packed };
+        return packNearby(centers, dimensions, config);
     }
 
-    function reflowToViewport(viewport) {
-        const previous = size;
-        const bounds = envelope(poses, previous.disc, config);
-        const area = viewport.width * viewport.height;
-        const widening = viewport.width >= previous.width && viewport.height >= previous.height;
-        const limit = Math.min(viewport.width, viewport.height) / config.ellipseRatio;
-        let placement = tryPlacement(viewport, previous.disc);
-
-        if (!placement) {
-            // Find room at the current diameter before releasing a smaller set of bodies.
-            const suggested = previous.disc * Math.sqrt(0.82 * area / (bounds.width * bounds.height));
-            let disc = Math.min(previous.disc * 0.95, suggested, limit);
-            while (!placement) {
-                placement = tryPlacement(viewport, disc);
-                disc *= 0.85;
-            }
-        } else if (widening && bounds.width * bounds.height < 0.8 * area) {
-            // Aim for the same coverage on growth, with a small dead band for tiny drags.
-            const preferred = Math.min(limit, previous.disc * Math.sqrt(0.82 * area / (bounds.width * bounds.height)));
-            for (let disc = preferred; disc > previous.disc * 1.03; disc *= 0.94) {
-                const larger = tryPlacement(viewport, disc);
-                const grown = larger && envelope(larger.poses, disc, config);
-                if (grown && grown.width * grown.height <= area * 0.85) {
-                    placement = larger;
-                    break;
-                }
-            }
-        }
-
+    function reflowToViewport({ size: viewport, reserve }) {
         stop();
-        size = placement.size;
-        poses = placement.poses;
+        pendingFit = undefined;
+        poses = tryPlacement(viewport) ?? reserve;
+        size = viewport;
         paint(poses);
         if (reduceMotion.matches) {
             settle(poses);
@@ -146,9 +129,15 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function settle(positions) {
         stop();
         opening = false;
-        scene.dataset.motion = 'settled';
         for (const pose of Object.values(positions)) delete pose.deformation;
         poses = positions;
+        const fit = pendingFit;
+        pendingFit = undefined;
+        if (fit && size.disc !== fit.size.disc) {
+            reflowToViewport(fit);
+            return;
+        }
+        scene.dataset.motion = 'settled';
         paint(poses);
     }
 
@@ -240,10 +229,13 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     function onResize() {
         const viewport = measure();
         if (viewport.width === size.width && viewport.height === size.height) return;
-        if (!opening) reflowToViewport(viewport);
-        else if (Object.keys(poses).length) fitFallingToViewport(viewport);
-        else {
-            size = viewport;
+        const fit = fitViewport(viewport, config);
+        if (!opening) reflowToViewport(fit);
+        else if (Object.keys(poses).length) {
+            fitFallingToViewport(fit.size);
+            pendingFit = fit;
+        } else {
+            size = fit.size;
             live.simulation.resize(size);
         }
     }
@@ -257,7 +249,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
 
     function replay({ regenerate = false } = {}) {
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
-        size = measure();
+        pendingFit = undefined;
+        ({ size } = fitViewport(measure(), config));
         if (reduceMotion.matches) {
             const { frames } = planDrop(size, config, seededRandom(seed));
             settle(frames.at(-1));

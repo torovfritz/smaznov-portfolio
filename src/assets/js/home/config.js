@@ -30,7 +30,7 @@ export const defaults = {
 };
 
 const targetCoverage = 0.85;
-const diameterStep = 1.03;
+export const diameterStep = 1.03;
 
 export function fittedDiameter(width, height, bounds) {
     const limit = Math.min(
@@ -43,7 +43,7 @@ export function fittedDiameter(width, height, bounds) {
 }
 
 export function sceneSize(width, height, config = defaults) {
-    // Estimate the opening size before this run has a measured pile.
+    // Estimate the diameter from the viewport and the occupied area.
     const filledArea = pieceIds.reduce((area, id) => {
         const { width, height } = geometry(id, 1, config);
         return area + Math.PI * width * height / 4;
