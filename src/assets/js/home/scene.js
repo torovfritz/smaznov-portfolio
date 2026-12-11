@@ -64,7 +64,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let frame = 0;
     let live;
     let opening = false;
-    let tilt;
     let pendingFit;
     let destroyed = false;
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
@@ -124,7 +123,12 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             return;
         }
 
-        resumeSimulation('resizing');
+        const simulation = createSimulation(size, config, { ids });
+        simulation.restore(poses);
+        simulation.resize(size);
+        live = { simulation, previous: poses, latest: poses };
+        scene.dataset.motion = 'resizing';
+        runLive(false);
     }
 
     function settle(positions) {
@@ -151,23 +155,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         const simulation = createSimulation(size, config, { random: seededRandom(seed), ids });
         live = { simulation, previous: poses, latest: poses };
         runLive(true);
-    }
-
-    function resumeSimulation(motion) {
-        const simulation = createSimulation(size, config, { ids });
-        simulation.restore(poses);
-        simulation.resize(size);
-        live = { simulation, previous: poses, latest: poses };
-        scene.dataset.motion = motion;
-        runLive(false);
-    }
-
-    function setTilt(direction) {
-        if (destroyed || (direction && reduceMotion.matches)) return;
-        if (tilt && direction && Math.hypot(direction.x - tilt.x, direction.y - tilt.y) < 0.045) return;
-        if (!tilt && !direction) return;
-        tilt = direction;
-        if (!live && !reduceMotion.matches) resumeSimulation('tilting');
     }
 
     function fitFallingToViewport(viewport) {
@@ -199,14 +186,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             last = now;
             while (accumulated >= step) {
                 live.previous = live.latest;
-                if (tilt && opening && Object.keys(live.latest).length &&
-                    envelope(live.latest, size.disc, config).top >= -size.height + 1) {
-                    opening = false;
-                    spawnPieces = false;
-                    steps = 0;
-                    scene.dataset.motion = 'tilting';
-                }
-                simulation.setGravity(opening ? undefined : tilt);
                 const quiet = simulation.advance({ spawnPieces });
                 live.latest = simulation.snapshot();
                 accumulated -= step;
@@ -243,7 +222,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
 
     function onMotionChange() {
         if (!reduceMotion.matches) return;
-        tilt = undefined;
         if (opening) replay({ surprise: ids === surprisePieceIds });
         else if (live) settle(poses);
     }
@@ -278,7 +256,6 @@ export function mountHomeScene(scene, { playground = false } = {}) {
             replay();
         },
         replay,
-        setTilt,
         setDebug(options) {
             debug = { ...debug, ...options };
             scene.classList.toggle('show-bounds', debug.bounds);

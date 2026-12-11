@@ -5,9 +5,7 @@
     "work": "work",
     "education": "education",
     "resume": "résumé",
-    "menu": "menu",
-    "tilt": "Tilt",
-    "tiltUnavailable": "Motion sensors unavailable"
+    "menu": "menu"
   },
   "pages": {
     "main": {

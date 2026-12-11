@@ -170,29 +170,11 @@ export function createSimulation(size, config = defaults, { random = Math.random
         }
     }
 
-    function closeTop() {
-        if (!ceiling) {
+    function advance({ spawnPieces = false } = {}) {
+        if (resized && !spawnPieces && !ceiling) {
             ceiling = Bodies.rectangle(0, 0, 20000, wallThickness, wall);
             Composite.add(engine.world, ceiling);
         }
-    }
-
-    function setGravity(direction) {
-        if (direction) closeTop();
-        const { x, y } = direction ?? { x: 0, y: 1 };
-        const gravityX = x * config.gravity / 1000;
-        const gravityY = y * config.gravity / 1000;
-        if (engine.gravity.x === gravityX && engine.gravity.y === gravityY) return;
-        engine.gravity.x = gravityX;
-        engine.gravity.y = gravityY;
-        for (const body of Object.values(bodies)) {
-            if (body.isSleeping) Sleeping.set(body, false);
-        }
-        stillTime = 0;
-    }
-
-    function advance({ spawnPieces = false } = {}) {
-        if (resized && !spawnPieces) closeTop();
         moveWalls();
         if (spawnPieces && !Object.keys(bodies).length) releasePieces();
 
@@ -230,7 +212,7 @@ export function createSimulation(size, config = defaults, { random = Math.random
     }
 
     return {
-        advance, resize, restore, setGravity, snapshot,
+        advance, resize, restore, snapshot,
         dispose() {
             Composite.clear(engine.world, false);
             Engine.clear(engine);
