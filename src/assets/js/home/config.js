@@ -1,5 +1,5 @@
-export const surprisePieces = [{ id: 'otter', symbol: '🦦' }];
-export const surprisePieceIds = surprisePieces.map(({ id }) => id);
+export const surpriseEmoji = ['💀', '💩', '🤑'];
+export const surprisePieceIds = ['emoji-1', 'emoji-2', 'emoji-3'];
 
 export const pieces = {
     education: { group: 'link', angle: 12 },
@@ -9,15 +9,15 @@ export const pieces = {
     avatar: { group: 'disc', angle: 0 },
     work: { group: 'link', angle: -12 },
     resume: { group: 'link', angle: -12 },
-    otter: { group: 'disc', angle: 0, sizeScale: 0.78 },
+    ...Object.fromEntries(surprisePieceIds.map((id) => [id, { group: 'disc', angle: 0, sizeScale: 0.78 }])),
 };
 export const pieceIds = Object.keys(pieces).filter((id) => !surprisePieceIds.includes(id));
 export const step = 1000 / 60;
 
 export const defaults = {
-    linkRatio: 0.75,
-    ellipseRatio: 1.5,
-    ellipseAspect: 354.566 / 574.059,
+    linkRatio: 256 / 334,
+    ellipseRatio: 540 / 334,
+    ellipseAspect: 334 / 540,
     gravity: 2000,
     bounce: 0.4,
     rubberness: 0.1,

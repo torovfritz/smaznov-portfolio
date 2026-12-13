@@ -1,4 +1,5 @@
-import { defaults, diameterStep, geometry, pieceIds, sceneSize, step, surprisePieceIds } from './config.js';
+import { defaults, diameterStep, geometry, pieceIds, sceneSize, step, surpriseEmoji, surprisePieceIds } from './config.js';
+import { launchJackpotConfetti } from './confetti.js';
 import { createSimulation, fitPose, launchPoses, planDrop, radii } from './physics.js';
 import { packNearby, separateVisibleContacts, visibleIntersection } from './packing.js';
 import { flatDeformation } from './squash.js';
@@ -56,6 +57,7 @@ function fitViewport({ width, height }, config, ids) {
 
 export function mountHomeScene(scene, { playground = false } = {}) {
     const pieces = [...scene.querySelectorAll('[data-piece]')].map((element) => [element.dataset.piece, element]);
+    const surpriseSymbols = [...scene.querySelectorAll('[data-surprise-symbol]')];
     let config = { ...defaults };
     let ids = pieceIds;
     let seed = Math.floor(Math.random() * 4294967296);
@@ -65,6 +67,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
     let live;
     let opening = false;
     let pendingFit;
+    let jackpot = false;
+    let stopConfetti;
     let destroyed = false;
     let debug = { bounds: false, shapes: false, order: false, speed: 1 };
 
@@ -144,6 +148,8 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         }
         scene.dataset.motion = 'settled';
         paint(poses);
+        if (jackpot && !reduceMotion.matches) stopConfetti = launchJackpotConfetti(scene);
+        jackpot = false;
     }
 
     function initialDrop() {
@@ -222,13 +228,25 @@ export function mountHomeScene(scene, { playground = false } = {}) {
 
     function onMotionChange() {
         if (!reduceMotion.matches) return;
+        stopConfetti?.();
         if (opening) replay({ surprise: ids === surprisePieceIds });
         else if (live) settle(poses);
     }
 
     function replay({ regenerate = false, surprise = false } = {}) {
+        stopConfetti?.();
+        stopConfetti = undefined;
+        jackpot = false;
         if (regenerate) seed = Math.floor(Math.random() * 4294967296);
         ids = surprise ? surprisePieceIds : pieceIds;
+        if (surprise) {
+            const random = seededRandom(seed);
+            for (const element of surpriseSymbols) {
+                element.textContent = surpriseEmoji[Math.floor(random() * surpriseEmoji.length)];
+            }
+            jackpot = surpriseSymbols.length === surprisePieceIds.length &&
+                surpriseSymbols.every(({ textContent }) => textContent === '🤑');
+        }
         pendingFit = undefined;
         ({ size } = fitViewport(measure(), config, ids));
         if (reduceMotion.matches) {
@@ -266,6 +284,7 @@ export function mountHomeScene(scene, { playground = false } = {}) {
         destroy() {
             if (destroyed) return;
             destroyed = true;
+            stopConfetti?.();
             stop();
             observer.disconnect();
             reduceMotion.removeEventListener('change', onMotionChange);

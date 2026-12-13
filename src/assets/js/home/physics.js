@@ -20,7 +20,6 @@ const launchLayout = {
     education: { lane: 0.19, height: 0.01 },
     resume: { lane: 0.57, height: 1.09 },
     worldwide: { lane: 1, height: 0 },
-    otter: { lane: 0, height: 0 },
 };
 
 export function radii(shape, angle) {
@@ -39,11 +38,10 @@ export function launchPoses({ width, disc }, config, { random = () => 0.5, ids =
         const angle = (originAngle + (random() * 2 - 1) * 4) * radians;
         const bounds = radii(shape, angle);
         const edge = Math.max(0, width / 2 - bounds.x * coverRadius);
-        const { lane, height } = launchLayout[id];
-        const horizontal = id === 'otter' ? random() * 2 - 1 : lane;
+        const { lane = random() * 2 - 1, height = 0 } = launchLayout[id] ?? {};
         const jitter = (random() * 2 - 1) * width * config.spawnJitter;
         return [id, {
-            x: clamp(horizontal * edge + jitter, -edge, edge),
+            x: clamp(lane * edge + jitter, -edge, edge),
             y: -bounds.y - height * disc,
             angle,
             spin: (random() * 2 - 1) * config.spin / 60,

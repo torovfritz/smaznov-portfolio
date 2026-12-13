@@ -81,11 +81,20 @@
   container-type: size;
 }
 
+.home-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .home-piece {
   --disc: min(25cqw, 40cqh, 355px);
   --width: var(--disc);
   --height: var(--disc);
-  --art-width: 100.12%;
+  --art-width: 100%;
   position: absolute;
   inset: auto auto 0 50%;
   width: var(--width);
@@ -96,7 +105,7 @@
 }
 
 .home-piece--design { --x: -37cqw; --y: calc(-0.5 * var(--disc)); }
-.home-piece--happy { --x: -13cqw; --y: calc(-0.5 * var(--disc)); --art-width: 102.1%; }
+.home-piece--happy { --x: -13cqw; --y: calc(-0.5 * var(--disc)); }
 .home-piece--avatar {
   --x: 9cqw;
   --y: calc(-1.28 * var(--disc));
@@ -106,26 +115,29 @@
 .home-piece--worldwide {
   --x: 29cqw;
   --y: calc(-0.67 * var(--disc));
-  --width: calc(1.619 * var(--disc));
+  --width: calc(var(--disc) * 540 / 334);
   --angle: -45deg;
-  --art-width: 114.45%;
 }
 
 a.home-piece {
-  --width: calc(0.75 * var(--disc));
+  z-index: 1;
+  pointer-events: auto;
+}
+
+.home-piece--nav {
+  --width: calc(var(--disc) * 256 / 334);
   --height: var(--width);
   display: grid;
   place-items: center;
   container-type: inline-size;
-  z-index: 1;
   background-color: var(--color-accent);
   color: var(--color-black);
   text-decoration: none;
-  pointer-events: auto;
   overflow: clip;
 }
 
 a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
+.home-piece--avatar:focus-visible { outline-color: var(--color-white); }
 .home-piece--work { --x: -25cqw; --y: calc(-1.31 * var(--disc)); --angle: -14deg; }
 .home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 16deg; }
 .home-piece--resume { --x: 31cqw; --y: calc(-1.57 * var(--disc)); --angle: -14deg; }
@@ -136,39 +148,32 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   left: 50%;
   width: var(--art-width);
   height: auto;
-  transform: translate(-50%, -50%) rotate(var(--image-angle, var(--art-angle, 0deg)));
+  transform: translate(-50%, -50%) rotate(var(--image-angle, 0deg));
   pointer-events: none;
 }
 
-.home-piece--worldwide { --art-angle: 45deg; }
-
 .home-piece__portrait {
-  --art-width: 77.35%;
+  --art-width: 77.25%;
   --image-angle: calc(0deg - var(--angle, 0deg));
 }
-/* Figma exports these paths with the 15-degree rotation of the selected instance baked in. */
-.home-piece__portrait-lettering {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-15deg);
-}
+/* The SVGs are tightly cropped. Their offsets come from the 334 px Figma component. */
 .home-piece img.home-piece__portrait-title {
-  --art-width: 94.76%;
-  top: -1.75%;
-  left: 6.86%;
+  --art-width: 48.20%;
+  top: 7.78%;
+  left: 7.58%;
   transform: none;
 }
-.home-piece img.home-piece__portrait-availability {
-  --art-width: 85.17%;
-  top: 50.60%;
-  left: 0.45%;
+.home-piece img.home-piece__portrait-handle {
+  --art-width: 33.23%;
+  top: 56.75%;
+  left: 57.92%;
   transform: none;
 }
 
 #main-content .home-piece img { opacity: 1; transition: none; }
 .home-piece__label {
-  /* The Figma label is 31.24 px on a 265.935 px disc. */
-  font-size: 11.747cqi;
+  /* The Figma label is 31.24 px on a 256 px disc. */
+  font-size: 12.203cqi;
   font-weight: var(--font-semibold);
   line-height: 1.42;
   letter-spacing: -0.03em;
@@ -180,6 +185,7 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 
 @media (forced-colors: active) {
   a.home-piece { border: 2px solid LinkText; background: Canvas; color: LinkText; }
+  .home-piece--avatar:focus-visible { outline-color: Highlight; }
 }
 
 .home-piece--emoji {
@@ -230,7 +236,7 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   pointer-events: none;
 }
 
-.show-order a.home-piece::after {
+.show-order .home-piece--nav::after {
   content: var(--order);
   position: absolute;
   inset: 10% auto auto 50%;

@@ -10,25 +10,22 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
 {% set copy = translations[locale.lang] %}
 <div class="home-scene" data-home-scene{% if physicsPlayground %} data-playground{% endif %}>
   {% set art = "/assets/images/home/" %}
-  {% for piece in ["design", "happy", "avatar", "worldwide"] %}
+  {% for piece in ["design", "happy", "worldwide"] %}
     <div class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" aria-hidden="true">
-      {% if piece == "avatar" %}
-        <img class="home-piece__portrait" src="{{ art }}avatar-face.webp" alt="" draggable="false">
-        <span class="home-piece__portrait-lettering">
-          <img class="home-piece__portrait-title" src="{{ art }}avatar-title.svg" alt="" draggable="false">
-          <img class="home-piece__portrait-availability" src="{{ art }}avatar-availability.svg" alt="" draggable="false">
-        </span>
-      {% else %}
-        <img src="{{ art }}{{ piece }}.svg" alt="" draggable="false">
-      {% endif %}
+      <img src="{{ art }}{{ piece }}.svg" alt="" draggable="false">
     </div>
   {% endfor %}
   {% for piece, route in [["work", "cases"], ["education", "education"], ["resume", "resume"]] %}
-    <a class="home-piece home-piece--{{ piece }}" data-piece="{{ piece }}" href="{{ locale.prefix }}{{ routes[route] }}">
+    <a class="home-piece home-piece--nav home-piece--{{ piece }}" data-piece="{{ piece }}" href="{{ locale.prefix }}{{ routes[route] }}">
       <span class="home-piece__label">{{ copy.ui.home[piece] }}</span>
     </a>
   {% endfor %}
-  {% for emoji in homeEmojiPieces %}
-    <div class="home-piece home-piece--emoji" data-piece="{{ emoji.id }}" aria-hidden="true" hidden><span>{{ emoji.symbol }}</span></div>
+  <a class="home-piece home-piece--avatar" data-piece="avatar" href="https://t.me/smaznov" aria-label="{{ copy.ui.home.telegram }}">
+    <img class="home-piece__portrait" src="{{ art }}avatar-face.webp" alt="" draggable="false">
+    <img class="home-piece__portrait-handle" src="{{ art }}avatar-handle.svg" alt="" draggable="false">
+    <img class="home-piece__portrait-title" src="{{ art }}avatar-title.svg" alt="" draggable="false">
+  </a>
+  {% for id in homeEmojiPieceIds %}
+    <div class="home-piece home-piece--emoji" data-piece="{{ id }}" aria-hidden="true" hidden><span data-surprise-symbol></span></div>
   {% endfor %}
 </div>
