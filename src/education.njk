@@ -12,7 +12,14 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
   <div class="education__list">
     {% for school in copy.education %}
       <article class="education__item" aria-labelledby="school-{{ loop.index }}">
-        <span class="education__logo">{{ school.logo | inlineLogo("education") | safe }}</span>
+        {% if school.logo == "practicum-logo" %}
+          <picture class="education__logo">
+            <source media="screen and (prefers-color-scheme: dark)" srcset="/assets/images/education/practicum-logo-dark.svg">
+            <img src="/assets/images/education/practicum-logo.svg" width="56" height="56" alt="">
+          </picture>
+        {% else %}
+          <span class="education__logo">{{ school.logo | inlineLogo("education") | safe }}</span>
+        {% endif %}
         <div class="education__details">
           <h2 class="entry-heading__title" id="school-{{ loop.index }}">{{ school.name }}</h2>
           <p class="education__specialisation">{{ school.specialisation }}</p>

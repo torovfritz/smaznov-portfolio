@@ -218,6 +218,11 @@ a:focus-visible,
 }
 .site-layout__content[data-page-key="cases"] .site-layout__content-inner { max-inline-size: var(--work-content-width); }
 
+@media (width > 40rem) {
+  .site-layout__content { padding-block-end: 16.9375rem; }
+  .site-layout__content[data-page-key="education"] { padding-block-end: 17.25rem; }
+}
+
 .site-footer {
   display: flex;
   align-items: center;
@@ -370,8 +375,8 @@ a:focus-visible,
 .resume__header { display: grid; gap: var(--space-30); }
 .resume__logo { position: relative; display: block; max-width: 100%; }
 .resume__logo img { display: block; width: 100%; height: auto; }
-#main-content .resume__logo img { opacity: 1; transition: none; }
-.education__logo .inline-logo { position: absolute; inset: 0; width: 100%; height: 100%; }
+#main-content :is(.resume__logo, .education__logo) img { opacity: 1; transition: none; }
+.education__logo :is(img, .inline-logo) { position: absolute; inset: 0; width: 100%; height: 100%; }
 .resume__logo--jvo { width: 2.125rem; }
 .resume__logo--tass { width: 3.125rem; }
 .resume__logo--art-lebedev { width: 9rem; }
