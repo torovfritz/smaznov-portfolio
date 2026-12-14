@@ -39,7 +39,7 @@ img { display: block; }
 }
 .page-enter-pending [data-page-transition] { opacity: 0; }
 
-.image-placeholder { background-color: var(--color-whitesmoke); transition: background-color 0.25s ease; }
+.image-placeholder { background-color: var(--color-image-placeholder); transition: background-color 0.25s ease; }
 .image-placeholder--ready { background-color: transparent; }
 .has-js .image-placeholder { background-color: transparent; }
 .has-js .image-placeholder:not(.image-placeholder--ready) {
@@ -48,7 +48,7 @@ img { display: block; }
 }
 @keyframes show-image-placeholder {
   from { background-color: transparent; }
-  to { background-color: var(--color-whitesmoke); }
+  to { background-color: var(--color-image-placeholder); }
 }
 @keyframes pulse-image-placeholder {
   0%, 100% { filter: brightness(1); }
@@ -205,7 +205,7 @@ a:focus-visible,
   min-width: 0;
   padding: clamp(2.5rem, 5.56vw, var(--space-80))
     max(var(--space-16), env(safe-area-inset-right))
-    var(--space-80)
+    clamp(3rem, 1.5rem + 6.25vw, 7.125rem)
     max(var(--space-16), env(safe-area-inset-left));
   font-size: var(--body-size);
   font-weight: var(--font-body);
@@ -213,10 +213,8 @@ a:focus-visible,
   overflow-wrap: anywhere;
 }
 .site-layout__content-inner { max-inline-size: var(--content-width); margin-inline: auto; }
-.site-layout__content[data-page-key="resume"] { padding-block-end: clamp(5rem, 28vw, 25.1875rem); }
 .site-layout__content[data-page-key="cases"] {
   padding-block-start: clamp(3rem, 8.33vw, 7.5rem);
-  padding-block-end: clamp(5rem, 24vw, 21.625rem);
 }
 .site-layout__content[data-page-key="cases"] .site-layout__content-inner { max-inline-size: var(--work-content-width); }
 
@@ -286,7 +284,7 @@ a:focus-visible,
   border: 0;
   border-radius: 1000px;
   padding: 0.25rem;
-  background: var(--color-black);
+  background: var(--color-scroll-button);
   font: inherit;
   font-size: var(--text-size);
   font-weight: var(--font-semibold);
@@ -371,7 +369,8 @@ a:focus-visible,
 .resume__job { display: grid; gap: var(--space-24); }
 .resume__header { display: grid; gap: var(--space-30); }
 .resume__logo { position: relative; display: block; max-width: 100%; }
-.resume__logo .inline-logo,
+.resume__logo img { display: block; width: 100%; height: auto; }
+#main-content .resume__logo img { opacity: 1; transition: none; }
 .education__logo .inline-logo { position: absolute; inset: 0; width: 100%; height: 100%; }
 .resume__logo--jvo { width: 2.125rem; }
 .resume__logo--tass { width: 3.125rem; }
@@ -390,6 +389,11 @@ a:focus-visible,
 .education__item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr); gap: var(--space-16); }
 .education__logo { position: relative; display: block; width: 3.5rem; height: 3.5rem; }
 .education__details { display: grid; align-content: start; gap: var(--space-8); }
+
+@media screen and (prefers-color-scheme: dark) {
+  .education__logo [fill="black"] { fill: var(--color-text); }
+  .education__logo [fill="white"] { fill: var(--color-background); }
+}
 
 @media print {
   .site-layout { display: block; }

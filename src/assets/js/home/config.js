@@ -18,7 +18,7 @@ export const defaults = {
     linkRatio: 256 / 334,
     ellipseRatio: 540 / 334,
     ellipseAspect: 334 / 540,
-    gravity: 2000,
+    gravity: 3000,
     bounce: 0.4,
     rubberness: 0.1,
     compression: 0.005,

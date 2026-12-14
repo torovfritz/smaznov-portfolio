@@ -117,6 +117,9 @@
   --y: calc(-0.67 * var(--disc));
   --width: calc(var(--disc) * 540 / 334);
   --angle: -45deg;
+  /* The Figma export includes the instance's 45-degree rotation. */
+  --art-width: calc(100% * 657 / 574);
+  --image-angle: 45deg;
 }
 
 a.home-piece {
@@ -131,13 +134,16 @@ a.home-piece {
   place-items: center;
   container-type: inline-size;
   background-color: var(--color-accent);
-  color: var(--color-black);
+  color: var(--color-on-accent);
   text-decoration: none;
   overflow: clip;
 }
 
-a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
-.home-piece--avatar:focus-visible { outline-color: var(--color-white); }
+a.home-piece:focus-visible {
+  z-index: 2;
+  outline-color: var(--color-white);
+  outline-offset: -5px;
+}
 .home-piece--work { --x: -25cqw; --y: calc(-1.31 * var(--disc)); --angle: -14deg; }
 .home-piece--education { --x: 8cqw; --y: calc(-0.375 * var(--disc)); --angle: 16deg; }
 .home-piece--resume { --x: 31cqw; --y: calc(-1.57 * var(--disc)); --angle: -14deg; }
@@ -163,11 +169,15 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   left: 7.58%;
   transform: none;
 }
-.home-piece img.home-piece__portrait-handle {
-  --art-width: 33.23%;
-  top: 56.75%;
-  left: 57.92%;
-  transform: none;
+.home-piece__portrait-contact {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  fill: var(--color-white);
+  font-size: 31.24px;
+  font-weight: var(--font-body);
+  letter-spacing: -0.03em;
+  pointer-events: none;
 }
 
 #main-content .home-piece img { opacity: 1; transition: none; }
@@ -179,13 +189,13 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
   letter-spacing: -0.03em;
   text-align: center;
   text-decoration: underline;
-  text-underline-offset: 0.1em;
-  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+  text-decoration-thickness: 0.1em;
 }
 
 @media (forced-colors: active) {
   a.home-piece { border: 2px solid LinkText; background: Canvas; color: LinkText; }
-  .home-piece--avatar:focus-visible { outline-color: Highlight; }
+  a.home-piece:focus-visible { outline-color: Highlight; }
 }
 
 .home-piece--emoji {
@@ -255,6 +265,8 @@ a.home-piece:focus-visible { z-index: 2; outline-offset: -5px; }
 .home-piece--resume { --order: "3"; }
 
 .physics-playground {
+  color-scheme: light;
+  --color-focus: var(--color-black);
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
   bottom: max(12px, env(safe-area-inset-bottom));

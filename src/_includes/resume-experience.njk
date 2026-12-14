@@ -2,9 +2,10 @@
   {% for job in jobs %}
     <article class="resume__job" aria-labelledby="job-{{ loop.index }}">
       <header class="resume__header">
-        <span class="resume__logo resume__logo--{{ job.logo }}" style="aspect-ratio: {{ job.logoWidth }} / {{ job.logoHeight }}">
-          {{ job.logo | inlineLogo("resume") | safe }}
-        </span>
+        <picture class="resume__logo resume__logo--{{ job.logo }}">
+          <source media="screen and (prefers-color-scheme: dark)" srcset="/assets/images/resume/{{ job.logo }}-dark.svg">
+          <img src="/assets/images/resume/{{ job.logo }}.svg" width="{{ job.logoWidth }}" height="{{ job.logoHeight }}" alt="">
+        </picture>
         <div class="entry-heading">
           <h2 class="entry-heading__title" id="job-{{ loop.index }}">{{ job.title }}</h2>
           <p class="entry-heading__date">{{ job.dates }}</p>

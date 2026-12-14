@@ -1,5 +1,8 @@
 /* Figma color and typography variables, with text roles from the page frames. */
 :root {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   /* Base values */
   --color-black: #000000;
   --color-grey: #b2b2b2;
@@ -31,14 +34,31 @@
 
   /* Semantic application */
   --color-background: var(--color-white);
-  --color-accent: #3cc673;
+  --color-accent: #0064ff;
+  --color-on-accent: var(--color-white);
   --color-surface: var(--color-white);
   --color-border: #e2e0da;
   --color-inverse-text: #f8f7f4;
+  --color-scroll-button: var(--color-black);
+  --color-image-placeholder: var(--color-whitesmoke);
   --color-text: var(--color-black);
   --color-text-secondary: var(--color-grey);
   --color-current-link: var(--color-grey);
   --color-focus: var(--color-black);
   --content-width: 28.75rem;
   --work-content-width: 61.25rem;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --color-background: var(--color-black);
+    --color-surface: #141414;
+    --color-border: #333333;
+    --color-inverse-text: var(--color-white);
+    --color-image-placeholder: var(--color-surface);
+    --color-text: var(--color-white);
+    --color-current-link: #666666;
+    --color-focus: var(--color-white);
+  }
 }

@@ -22,7 +22,10 @@ permalink: "{{ locale.prefix }}{{ routes[pageKey] }}index.html"
   {% endfor %}
   <a class="home-piece home-piece--avatar" data-piece="avatar" href="https://t.me/smaznov" aria-label="{{ copy.ui.home.telegram }}">
     <img class="home-piece__portrait" src="{{ art }}avatar-face.webp" alt="" draggable="false">
-    <img class="home-piece__portrait-handle" src="{{ art }}avatar-handle.svg" alt="" draggable="false">
+    <svg class="home-piece__portrait-contact" viewBox="0 0 334 334" aria-hidden="true" focusable="false">
+      <path id="portrait-contact-arc" d="M167 312 A145 145 0 0 0 312 167" fill="none"/>
+      <text text-anchor="middle"><textPath href="#portrait-contact-arc" startOffset="50%">@contact</textPath></text>
+    </svg>
     <img class="home-piece__portrait-title" src="{{ art }}avatar-title.svg" alt="" draggable="false">
   </a>
   {% for id in homeEmojiPieceIds %}
